@@ -8,7 +8,13 @@ const bytes = fs.readFileSync(path.join(__dirname,'../data/Listado_rubros_ONU.js
 const catalogo = JSON.parse(bytes);
 const mapa = require('../data/rubros_faro.json');
 const motor = f.indexarCatalogo(catalogo,mapa);
-test('integridad del catálogo',()=>{assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),mapa.catalogo.sha256);assert.equal(motor.total,18881);});
+test('integridad del catálogo', () => {
+  // El manifiesto original se calculó con CRLF. Solo canonizar finales de línea.
+  const canonico = bytes.toString('latin1').replace(/\r?\n/g, '\r\n');
+  const hash = crypto.createHash('sha256').update(canonico, 'latin1').digest('hex');
+  assert.equal(hash, mapa.catalogo.sha256);
+  assert.equal(motor.total, 18881);
+});
 test('39 rubros con sugerencias',()=>{const rubros=mapa.grupos.flatMap(g=>g.rubros);assert.equal(rubros.length,39);for(const r of rubros) assert.ok(motor.sugerirPorRubros([r.id]).total>0,r.id);});
 test('normalización',()=>assert.equal(f.normalizarTexto('  VÁLVULAS de PVC '),'valvulas de pvc'));
 test('código exacto fuera del rubro',()=>assert.equal(motor.buscarProductos('10101501',{rubros:['ferreteria']}).resultados[0].nombre,'Gatos'));
