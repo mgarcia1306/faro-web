@@ -1,6 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { TERMS_VERSION, hmacHex, randomToken, sha256Hex, validateAndNormalizeRegistration } from "../_shared/core.js";
-import { InvalidJsonError, PayloadTooLargeError, corsHeaders, jsonResponse, readJsonBody, trustedClientAddress } from "../_shared/http.js";
+import { InvalidJsonError, PayloadTooLargeError, corsHeaders, verificarPiloto, jsonResponse, readJsonBody, trustedClientAddress } from "../_shared/http.js";
 import { sendEmail } from "../_shared/email.js";
 import { welcomeEmail } from "../_shared/templates.js";
 
@@ -17,13 +17,14 @@ Deno.serve(async (request) => {
     const url = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const rateSecret = Deno.env.get("RATE_LIMIT_SECRET");
-    const siteUrl = (Deno.env.get("PUBLIC_SITE_URL") || "http://127.0.0.1:8000").replace(/\/$/, "");
+    const siteUrl = (Deno.env.get("PUBLIC_SITE_URL") || (Deno.env.get("SUPABASE_URL") === "https://hgffemxgrfpmavwrijwf.supabase.co" ? "https://faro-testing.web.app" : "http://127.0.0.1:8000")).replace(/\/$/, "");
     if (!url || !serviceKey || !rateSecret) throw new Error("missing_server_configuration");
 
     const token = randomToken();
     const tokenHash = await sha256Hex(token);
     const registration = validated.value;
-    if (!registration) throw new Error("missing_validated_registration");
+    const bloqueo = await verificarPiloto(request, registration.correo, (name: string) => Deno.env.get(name));
+    if (bloqueo) return bloqueo;
     const rateEntries = [
       { key: await hmacHex(rateSecret, `email:${registration.correo}`), limit: 3 },
       { key: await hmacHex(rateSecret, `rut:${registration.rut_empresa}`), limit: 3 }

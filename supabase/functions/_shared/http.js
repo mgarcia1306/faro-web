@@ -3,7 +3,9 @@ const DEFAULT_LOCAL_ORIGINS = ["http://127.0.0.1:5500", "http://localhost:5500",
 export function corsHeaders(request) {
   const origin = request.headers.get("origin") || "";
   const configured = (Deno.env.get("ALLOWED_ORIGINS") || "").split(",").map((item) => item.trim()).filter(Boolean);
-  const allowed = [...DEFAULT_LOCAL_ORIGINS, ...configured];
+  const alojado = Deno.env.get("SUPABASE_URL") === "https://hgffemxgrfpmavwrijwf.supabase.co";
+  const defaults = alojado ? ["https://faro-testing.web.app", "https://faro-testing.firebaseapp.com"] : DEFAULT_LOCAL_ORIGINS;
+  const allowed = configured.length ? configured : defaults;
   return {
     "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0],
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -71,4 +73,20 @@ export function trustedClientAddress(request) {
   if (!headerName || !/^[a-z0-9-]+$/.test(headerName)) return null;
   const value = request.headers.get(headerName)?.trim() || "";
   return isPlausibleIp(value) ? value : null;
+}
+
+
+export async function verificarPiloto(request, correo, env) {
+  if (env("SUPABASE_URL") !== "https://hgffemxgrfpmavwrijwf.supabase.co") return null;
+  const permitido = env("EMAIL_TEST_RECIPIENT")?.trim().toLowerCase();
+  if (!permitido || env("EMAIL_TEST_MODE") !== "true" || env("EMAIL_TRANSPORT") !== "resend" ||
+      !env("RESEND_API_KEY") || !env("EMAIL_FROM")) {
+    return jsonResponse(request, 503, { ok: false, code: "EMAIL_NOT_READY" });
+  }
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(permitido));
+  const huella = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
+  if (huella !== "017035a8332236a45482f99ba9d7fd3dbce705ad4cd6e313677a40dd6a3720ec" || correo !== permitido) {
+    return jsonResponse(request, 202, { ok: true, status: "PENDING" });
+  }
+  return null;
 }

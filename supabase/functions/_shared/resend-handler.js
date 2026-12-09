@@ -1,5 +1,5 @@
 import { normalizeRut, isValidRut, hmacHex, randomToken, sha256Hex, FIELD_LIMITS } from "./core.js";
-import { InvalidJsonError, PayloadTooLargeError, corsHeaders, jsonResponse, readJsonBody, trustedClientAddress } from "./http.js";
+import { InvalidJsonError, PayloadTooLargeError, corsHeaders, verificarPiloto, jsonResponse, readJsonBody, trustedClientAddress } from "./http.js";
 import { welcomeEmail } from "./templates.js";
 
 // Dependencies are supplied by the entrypoint; tests never contact external services.
@@ -15,8 +15,10 @@ export function makeResendHandler({ connect, sendEmail, env }) {
       const rut = normalizeRut(p.rut_empresa);
       const correo = typeof p.correo === "string" ? p.correo.trim().toLowerCase() : "";
       if (!rut || !isValidRut(p.rut_empresa) || correo.length > FIELD_LIMITS.correo || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(correo)) return jsonResponse(request, 422, { ok: false, code: "VALIDATION_ERROR" });
+    const bloqueo = await verificarPiloto(request, correo, env);
+    if (bloqueo) return bloqueo;
       const secret = env("RATE_LIMIT_SECRET");
-      const site = (env("PUBLIC_SITE_URL") || "http://127.0.0.1:8000").replace(/\/$/, "");
+      const site = (env("PUBLIC_SITE_URL") || (env("SUPABASE_URL") === "https://hgffemxgrfpmavwrijwf.supabase.co" ? "https://faro-testing.web.app" : "http://127.0.0.1:8000")).replace(/\/$/, "");
       if (!secret) throw new Error("missing_configuration");
       const token = randomToken();
       const hash = await sha256Hex(token);
