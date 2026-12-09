@@ -85,7 +85,7 @@ export async function verificarPiloto(request, correo, env) {
   }
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(permitido));
   const huella = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
-  if (huella !== "017035a8332236a45482f99ba9d7fd3dbce705ad4cd6e313677a40dd6a3720ec" || correo !== permitido) {
+  if (huella !== "a746f66b525d9f5180b2760834811a83ca17a11d7fc7a5c994b2e76decbbc78f" || correo !== permitido) {
     return jsonResponse(request, 202, { ok: true, status: "PENDING" });
   }
   return null;

@@ -31,3 +31,7 @@ Todavía no hay proveedor ni webhook de correo. Antes de habilitar un transporte
 Con PostgreSQL nativo en loopback, crea la base vacía faro_registro_ensayo. Ejecuta schema_local.sql dentro de esa base, luego la migración propuesta y las pruebas descritas en tests/database/README.md. La estructura de ensayo reproduce columnas, tipos, defaults y restricciones consultados en el catálogo de FARO el 1 de diciembre de 2026. Los clientes del ensayo se generan mediante las pruebas. Usa una instancia de desarrollo dedicada, ya que los roles de PostgreSQL pertenecen a la instancia.
 
 Una bienvenida rechazada permite reingresar el mismo RUT y correo y emitir otro código. Una solicitud inconclusa admite ese reintento después de 15 minutos. El reintento conserva la ficha. Un recordatorio rechazado expresamente vuelve a la cola tras 15 minutos, hasta tres intentos en total y solo mientras el token de origen cumpla sus condiciones. Un intento cuyo resultado sea incierto queda disponible para conciliación manual. En esta versión el transporte es simulado y el job se invoca manualmente.
+
+## Destinatario del piloto
+
+En el piloto alojado, Resend entrega la activación exclusivamente a `faro.radar@gmail.com`. Configurar `EMAIL_TEST_MODE=true`, `EMAIL_TEST_RECIPIENT` con ese buzón y `EMAIL_FROM` con el remitente autorizado de Resend. La simulación descrita arriba corresponde al entorno local.
