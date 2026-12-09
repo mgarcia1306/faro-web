@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Confirmación de correo y activación del radar FARO.">
+  <title>FARO | Encender radar</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/favicon.ico">
+</head>
+<body class="status-page">
+  <main class="status-shell">
+    <a class="status-brand" href="index.html" aria-label="FARO, volver al inicio"><img src="img/logo.png" alt="FARO"></a>
+    <section class="status-card" id="activation-card" aria-live="polite">
+      <div class="status-icon status-icon--light" aria-hidden="true">●</div>
+      <p class="eyebrow">Confirmación de correo</p>
+      <h1 id="activation-title">Enciende tu radar FARO</h1>
+      <p id="activation-copy">Ingresa el código de un solo uso recibido por correo y confirma explícitamente que deseas activar el radar.</p>
+      <div class="activation-code-field" id="activation-code-field">
+        <label for="activation-code">Código de activación</label>
+        <input id="activation-code" name="activation_code" type="text" inputmode="text" autocomplete="one-time-code" maxlength="200" spellcheck="false" aria-describedby="activation-code-help activation-code-error">
+        <small id="activation-code-help">El código no se incluye en la dirección de esta página.</small>
+        <p class="field-error" id="activation-code-error" role="alert"></p>
+      </div>
+      <button class="btn" type="button" id="confirm-activation">Encender mi FARO</button>
+      <p class="status-caption" id="activation-status">Los 30 días gratuitos comenzarán únicamente después de esta confirmación.</p>
+    </section>
+  </main>
+  <footer class="wizard-footer"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p></footer>
+  <script src="js/activacion.js"></script>
+</body>
+</html>

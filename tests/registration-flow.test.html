@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Pruebas locales FARO</title></head>
+<body><h1>Pruebas locales FARO</h1><pre id="results">Ejecutando…</pre><script type="module">
+import { validateAndNormalizeRegistration, normalizeRut, sha256Hex } from "../supabase/functions/_shared/core.js";
+
+const base = {
+  nombre_empresa:"Ferretería Demo", rut_empresa:"76.123.456-0", contacto:"Ana Prueba", correo:"ana@example.test",
+  whatsapp:"", region_empresa:10, experiencia:"OCASIONAL", inscrito:"SI", cobertura_tipo:"REGIONAL", cobertura:[10,14,10],
+  rubros_macro:["Ferretería", " ferretería "], productos_estrella:["Pernos", "pernos", "Taladros"], exclusiones:["", "Usados"],
+  monto_min:null, monto_max:5000000, sello_mujer:null, flexibilidad_comercial:"SI_ENCARGO", acepta_terminos:true, acepta_alertas:true
+};
+
+class Simulation {
+  constructor() { this.clients=new Map(); this.tokens=new Map(); this.rate=new Map(); this.emails=[]; this.now=Date.parse("2026-11-27T12:00:00Z"); }
+  incrementRate(key){const count=(this.rate.get(key)||0)+1;this.rate.set(key,count);return count}
+  async register(input, { emailFails=false }={}) {
+    const checked=validateAndNormalizeRegistration(input); if(!checked.ok)return {code:checked.code}; if(checked.spam)return {status:"discarded"};
+    const key=checked.value.rut_empresa; if(this.incrementRate(`rut:${key}`)>3||this.incrementRate(`email:${checked.value.correo}`)>3)return {code:"TOO_MANY_REQUESTS"};
+    if(this.clients.has(key))return {code:"DUPLICATE"};
+    const token=`token-${key}-${this.now}`; this.clients.set(key,{...checked.value,estado:"pendiente_activacion",plan:"gratuito",fecha_inicio:null,fecha_fin:null,registered_at:this.now,initial_email_accepted:!emailFails});
+    this.tokens.set(await sha256Hex(token),{key,expires:this.now+48*3600000,used:false});
+    if(emailFails)return {code:"EMAIL_TEMPORARILY_UNAVAILABLE",token}; this.emails.push({kind:"WELCOME",key,at:this.now}); return {status:"PENDING",token};
+  }
+  async activate(token){const row=this.tokens.get(await sha256Hex(token)); if(!row||row.used||row.expires<=this.now)return false; const client=this.clients.get(row.key); if(!client||client.estado!=="pendiente_activacion")return false; row.used=true; client.estado="activo"; client.fecha_inicio=new Date(this.now).toISOString(); client.fecha_fin=new Date(this.now+30*86400000).toISOString(); return true;}
+  alerts(){return [...this.clients.values()].filter(c=>c.estado==="activo");}
+  remind(key,{bounce=false}={}){const client=this.clients.get(key); if(!client||client.estado!=="pendiente_activacion"||!client.initial_email_accepted||bounce||this.now<client.registered_at+24*3600000)return false; if(this.emails.some(e=>e.kind==="REMINDER"&&e.key===key))return false; this.emails.push({kind:"REMINDER",key,at:this.now});return true;}
+}
+
+const cases=[]; async function test(name,fn){try{await fn();cases.push(`PASS ${name}`)}catch(error){cases.push(`FAIL ${name}: ${error.message}`)}} function assert(value,message="assertion"){if(!value)throw new Error(message)}
+await test("registro válido y normalización",()=>{const r=validateAndNormalizeRegistration(base);assert(r.ok);assert(r.value.rut_empresa==="76123456-0");assert(r.value.productos_estrella.length===2);assert(r.value.whatsapp===null)});
+await test("RUT inválido",()=>assert(!validateAndNormalizeRegistration({...base,rut_empresa:"76.123.456-7"}).ok));
+await test("RUT de cuerpo cero",()=>assert(!validateAndNormalizeRegistration({...base,rut_empresa:"00.000.000-0"}).ok));
+await test("RUT rechaza caracteres ajenos",()=>assert(!validateAndNormalizeRegistration({...base,rut_empresa:"76x123x456-0"}).ok));
+await test("RUT unifica ceros iniciales y acepta k minúscula",()=>{assert(normalizeRut("01.234.567-4")==="1234567-4");assert(normalizeRut("1.000.005-k")==="1000005-K")});
+await test("honeypot",()=>assert(validateAndNormalizeRegistration({...base,segundo_apellido:"robot"}).spam));
+await test("montos incoherentes",()=>assert(!validateAndNormalizeRegistration({...base,monto_min:900,monto_max:100}).ok));
+await test("tipos JSON estrictos",()=>{
+  assert(!validateAndNormalizeRegistration({...base,nombre_empresa:{texto:"Empresa"}}).ok);
+  assert(!validateAndNormalizeRegistration({...base,region_empresa:"10"}).ok);
+  assert(!validateAndNormalizeRegistration({...base,cobertura:["10"]}).ok);
+  assert(!validateAndNormalizeRegistration({...base,monto_max:"5000000"}).ok);
+  assert(!validateAndNormalizeRegistration({...base,productos_estrella:[true]}).ok);
+});
+await test("regiones y sello válidos",()=>{assert(!validateAndNormalizeRegistration({...base,region_empresa:17}).ok);assert(!validateAndNormalizeRegistration({...base,sello_mujer:"SI"}).ok)});
+await test("límites rechazan sin truncar",()=>{const long="x".repeat(181);const r=validateAndNormalizeRegistration({...base,nombre_empresa:long});assert(!r.ok);assert(r.errors.includes("nombre_empresa"));assert(!validateAndNormalizeRegistration({...base,productos_estrella:["x".repeat(181)]}).ok);assert(!validateAndNormalizeRegistration({...base,productos_estrella:Array(51).fill("producto")}).ok)});
+await test("campos administrativos y desconocidos",()=>{assert(!validateAndNormalizeRegistration({...base,plan:"premium"}).ok);assert(!validateAndNormalizeRegistration({...base,campo_nuevo:"x"}).ok)});
+await test("duplicado con otro formato",async()=>{const s=new Simulation();await s.register(base);assert((await s.register({...base,rut_empresa:"76123456-0"})).code==="DUPLICATE")});
+await test("mismo correo para empresas distintas",async()=>{const s=new Simulation();assert((await s.register(base)).status==="PENDING");assert((await s.register({...base,rut_empresa:"12.345.678-5",nombre_empresa:"Otra Empresa"})).status==="PENDING")});
+await test("registro activo no se sobrescribe",async()=>{const s=new Simulation();s.clients.set("76123456-0",{nombre_empresa:"Original",estado:"activo"});assert((await s.register({...base,nombre_empresa:"Alterada"})).code==="DUPLICATE");assert(s.clients.get("76123456-0").nombre_empresa==="Original")});
+await test("rate limit",async()=>{const s=new Simulation();for(let i=0;i<3;i++)await s.register({...base,rut_empresa:"12.345.678-5"});assert((await s.register({...base,rut_empresa:"12.345.678-5"})).code==="TOO_MANY_REQUESTS")});
+await test("pendiente no genera alertas",async()=>{const s=new Simulation();await s.register(base);assert(s.alerts().length===0)});
+await test("activación, inicio y reutilización",async()=>{const s=new Simulation();const r=await s.register(base);assert(await s.activate(r.token));const c=s.clients.get("76123456-0");assert(c.estado==="activo");assert(Date.parse(c.fecha_fin)-Date.parse(c.fecha_inicio)===30*86400000);assert(!(await s.activate(r.token)))});
+await test("token inválido",async()=>{const s=new Simulation();await s.register(base);assert(!(await s.activate("alterado")))});
+await test("token vencido",async()=>{const s=new Simulation();const r=await s.register(base);s.now+=49*3600000;assert(!(await s.activate(r.token)))});
+await test("confirmaciones simultáneas",async()=>{const s=new Simulation();const r=await s.register(base);const results=await Promise.all([s.activate(r.token),s.activate(r.token)]);assert(results.filter(Boolean).length===1)});
+await test("error de correo simulado",async()=>{const s=new Simulation();assert((await s.register(base,{emailFails:true})).code==="EMAIL_TEMPORARILY_UNAVAILABLE")});
+await test("recordatorio único a las 24h y exclusiones",async()=>{const s=new Simulation();await s.register(base);const key="76123456-0";assert(!s.remind(key));s.now+=24*3600000;assert(s.remind(key));assert(!s.remind(key));const s2=new Simulation();const r=await s2.register(base);await s2.activate(r.token);s2.now+=24*3600000;assert(!s2.remind(key));const s3=new Simulation();await s3.register(base);s3.now+=24*3600000;assert(!s3.remind(key,{bounce:true}));const s4=new Simulation();await s4.register(base,{emailFails:true});s4.now+=24*3600000;assert(!s4.remind(key))});
+document.getElementById("results").textContent=cases.join("\n");document.body.dataset.failed=String(cases.filter(x=>x.startsWith("FAIL")).length);document.body.dataset.passed=String(cases.filter(x=>x.startsWith("PASS")).length);
+</script></body></html>

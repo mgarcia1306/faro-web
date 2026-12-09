@@ -1,81 +1,131 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FARO | Filtro y Análisis de Reales Oportunidades</title>
+  <meta name="description" content="FARO monitorea Compras Ágiles de Mercado Público según el perfil de tu empresa y te avisa cuando encuentra oportunidades relevantes.">
+  <title>FARO | Oportunidades de Mercado Público para tu empresa</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="assets/favicon.ico">
 </head>
-
 <body>
-
-  <header class="hero">
-    
-       <img src="img/logo.png" alt="FARO">
-    
-    <h1>
-      Las oportunidades no esperan.<br>
-      FARO las vigila por ti.
-    </h1>
-    <p>
-      Monitoreamos Compras Ágiles y te avisamos cuando aparecen oportunidades compatibles con tu empresa
-    </p>
-    <a href="formulario.html" class="btn">Comenzar prueba gratuita</a>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="hero hero--landing">
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav__brand" href="index.html" aria-label="FARO, inicio"><img src="img/logo.png" alt="FARO"></a>
+      <a class="nav__cta" href="formulario.html">Probar FARO</a>
+    </nav>
+    <div class="hero__content">
+      <p class="eyebrow">Tu radar de Compras Ágiles</p>
+      <h1>Las oportunidades no esperan.<br>FARO las vigila por ti</h1>
+      <p class="hero__lead">Monitoreamos las Compras Ágiles de Mercado Público según el perfil de tu empresa, filtramos lo relevante y te avisamos para que puedas decidir a tiempo.</p>
+      <div class="hero__actions">
+        <a href="formulario.html" class="btn">Comenzar prueba gratuita</a>
+        <a href="#como-funciona" class="btn btn--secondary">Conocer cómo funciona</a>
+      </div>
+      <p class="hero__note">30 días · Sin compromiso · Radar configurado para tu empresa</p>
+    </div>
   </header>
 
-  <section class="beneficios">
-    <h2>¿Por qué FARO?</h2>
-    <div class="card">✓ Monitoreos diarios</div>
-    <div class="card">✓ Correos automáticos</div>
-    <div class="card">✓ Ahorra tiempo</div>
-    <div class="card">✓ Oportunidades filtradas</div>
-  </section>
+  <main id="contenido">
+    <section class="section beneficios" aria-labelledby="beneficios-title">
+      <div class="section-heading">
+        <p class="eyebrow">Más foco, menos búsqueda</p>
+        <h2 id="beneficios-title">Oportunidades relevantes, sin perder horas revisando</h2>
+        <p>FARO organiza la información para que concentres tu tiempo en evaluar y preparar tus cotizaciones.</p>
+      </div>
+      <div class="beneficios__grid">
+        <article class="benefit-card"><span class="benefit-card__number">01</span><h3>Ahorra tiempo</h3><p>Reduce la revisión manual y recibe las novedades que FARO detecta para tu perfil.</p></article>
+        <article class="benefit-card"><span class="benefit-card__number">02</span><h3>Encuentra coincidencias</h3><p>Prioriza oportunidades compatibles con los productos, servicios y cobertura de tu negocio.</p></article>
+        <article class="benefit-card"><span class="benefit-card__number">03</span><h3>Revisa todo con facilidad</h3><p>Recibe la información centralizada y ordenada para una lectura rápida.</p></article>
+        <article class="benefit-card"><span class="benefit-card__number">04</span><h3>Vuelve a la fuente</h3><p>Accede desde cada alerta a la oportunidad original publicada en Mercado Público.</p></article>
+      </div>
+    </section>
 
-  <section class="gratis">
-    <h2>Prueba gratuita</h2>
-    <h3>30 días</h3>
-    <ul>
-      <li>2 monitoreos diarios</li>
-      <li>1 rubro o producto</li>
-      <li>Correo automático</li>
-      <li>Sin compromiso</li>
-    </ul>
-    <a href="formulario.html" class="btn">Activar prueba gratuita</a>
-  </section>
+    <section class="section process" id="como-funciona" aria-labelledby="process-title">
+      <div class="section-heading section-heading--light">
+        <p class="eyebrow">Simple desde el comienzo</p>
+        <h2 id="process-title">¿Cómo funciona FARO?</h2>
+        <p>Tú nos cuentas qué buscas. FARO se encarga de mantener la vigilancia.</p>
+      </div>
+      <ol class="process__steps">
+        <li class="process-card"><span class="process-card__number">1</span><div><h3>Configura tu radar</h3><p>Definimos contigo los productos, servicios, zonas y criterios relevantes para tu empresa.</p></div></li>
+        <li class="process-card"><span class="process-card__number">2</span><div><h3>FARO monitorea y filtra</h3><p>Revisamos nuevas Compras Ágiles y destacamos las que coinciden con tu perfil.</p></div></li>
+        <li class="process-card"><span class="process-card__number">3</span><div><h3>Recibe novedades en tu correo</h3><p>Te enviamos la información ordenada para que evalúes cada oportunidad.</p></div></li>
+      </ol>
+    </section>
 
-  <section class="planes">
-    <div>
-      <h2>Planes</h2>
+    <section class="section demo" aria-labelledby="demo-title">
+      <div class="demo__intro">
+        <p class="eyebrow">Así se ve una alerta</p>
+        <h2 id="demo-title">Lo importante, a primera vista</h2>
+        <p>Cada aviso reúne los datos esenciales de la oportunidad y la coincidencia que activó tu radar. Este ejemplo usa información ficticia y muestra cómo podría verse el servicio.</p>
+        <ul class="demo__signals" aria-label="Características de la alerta"><li>Datos esenciales ordenados</li><li>Coincidencia destacada</li><li>Referencia a la publicación original</li></ul>
+      </div>
+      <div class="alert-preview" aria-label="Demostración ficticia de una alerta FARO">
+        <div class="alert-preview__header">
+          <img src="img/logo.png" alt="" aria-hidden="true">
+          <div><p>Alerta FARO</p><span>Coincidencia detectada para tu empresa</span></div>
+          <span class="demo-badge">Demostración</span>
+        </div>
+        <div class="alert-preview__body">
+          <p class="alert-preview__label">Nueva oportunidad ficticia</p>
+          <h3>Adquisición de insumos de oficina sustentables</h3>
+          <dl class="opportunity-data">
+            <div><dt>Organismo comprador</dt><dd>Municipalidad Ejemplo</dd></div>
+            <div><dt>Región</dt><dd>Región de Valparaíso</dd></div>
+            <div><dt>Monto disponible</dt><dd>$1.250.000 referencial</dd></div>
+            <div><dt>Fecha de cierre</dt><dd>15 de diciembre, 16:00</dd></div>
+          </dl>
+          <div class="match-box"><span>Producto coincidente</span><strong>Papel reciclado tamaño carta</strong></div>
+          <span class="market-link" aria-disabled="true">Ver oportunidad en Mercado Público <span aria-hidden="true">↗</span></span>
+          <p class="alert-preview__disclaimer">Ejemplo visual. Los datos no corresponden a una oportunidad real.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section trial" aria-labelledby="trial-title">
+      <div class="trial__card">
+        <div class="trial__offer">
+          <div class="trial__duration" aria-label="30 días"><strong>30</strong><span>DÍAS</span></div>
+          <div>
+            <p class="trial__label">Prueba gratuita</p>
+            <h2 id="trial-title">Tu propio radar de oportunidades</h2>
+            <p>Conoce FARO con una configuración preparada según las necesidades reales de tu empresa.</p>
+          </div>
+        </div>
+        <div class="trial__content">
+          <ul><li>30 días de prueba gratuita</li><li>Sin compromiso</li><li>Configuración personalizada del radar</li></ul>
+          <a href="formulario.html" class="btn btn--trial">Configurar mi radar</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq" aria-labelledby="faq-title">
+      <div class="section-heading"><p class="eyebrow">Preguntas frecuentes</p><h2 id="faq-title">Antes de encender tu radar</h2></div>
+      <div class="faq__list">
+        <details><summary>¿Qué hace FARO?</summary><p>Monitorea Compras Ágiles de Mercado Público, las filtra según el perfil configurado para tu empresa y te informa las coincidencias encontradas.</p></details>
+        <details><summary>¿FARO pertenece a ChileCompra?</summary><p>No. FARO es un servicio independiente y no tiene afiliación, representación ni vínculo oficial con ChileCompra o Mercado Público.</p></details>
+        <details><summary>¿FARO realiza la cotización por mi empresa?</summary><p>No. FARO facilita la detección y revisión de oportunidades. La decisión de participar, la preparación de la oferta y el cumplimiento de sus requisitos son responsabilidad del proveedor.</p></details>
+        <details><summary>¿FARO garantiza oportunidades o adjudicaciones?</summary><p>No. La disponibilidad depende de las publicaciones de los organismos compradores y toda adjudicación depende del proceso correspondiente.</p></details>
+      </div>
+    </section>
+
+    <section class="final-cta" aria-labelledby="final-cta-title">
+      <p class="eyebrow">Mantén tu negocio atento</p><h2 id="final-cta-title">Activa un radar hecho para tu empresa</h2>
+      <p>Cuéntanos qué oportunidades buscas y comienza tu prueba gratuita de 30 días.</p>
+      <a href="formulario.html" class="btn btn--light">Comenzar prueba gratuita</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand"><img src="img/logo.png" alt="FARO"><p>Monitoreo personalizado de oportunidades públicas para empresas chilenas.</p></div>
+      <div class="site-footer__links" aria-label="Información legal y de contacto">
+        <a href="tyc.html">Términos y condiciones</a><span>Contacto <small>Próximamente</small></span><span>Privacidad <small>Próximamente</small></span>
+      </div>
     </div>
-
-    <div class="plan">
-      <h3>Gratis</h3>
-      <p>30 días</p>
-      <p>2 monitoreos diarios</p>
-    </div>
-
-    <div class="plan">
-      <h3>Pro</h3>
-      <p>2 monitoreos diarios</p>
-      <p>Más rubros</p>
-    </div>
-
-    <div class="plan">
-      <h3>Premium</h3>
-      <p>Aviso inmediato</p>
-      <p>Ideal para Compras Ágiles</p>
-    </div>
-  </section>
-
-  <footer>
-  <div class="planes">
-  <p><a href="tyc.html">Términos y condiciones del servicio</a></p>
-  </div>
-    
-    <p>© FARO 2026</p>
+    <div class="site-footer__legal"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p><p>© FARO 2026</p></div>
   </footer>
-
 </body>
 </html>

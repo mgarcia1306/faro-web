@@ -1,198 +1,516 @@
-// =========================================================================
-// 1. CONTROL DE REGIONES (Cobertura) 
-// =========================================================================
-const todas = document.getElementById("todas-regiones");
-const regiones = document.querySelectorAll(".region");
+(() => {
+  "use strict";
 
-if (todas) {
-    todas.addEventListener("change", () => {
-        if (todas.checked) { regiones.forEach(r => r.checked = true); } 
-        else { regiones.forEach(r => r.checked = false); }
-    });
-}
+  const form = document.getElementById("clienteForm");
+  if (!form) return;
 
-regiones.forEach(r => {
-    r.addEventListener("change", () => {
-        const todasMarcadas = Array.from(regiones).every(r => r.checked);
-        if (todas) { todas.checked = todasMarcadas; }
-    });
-});
+  const steps = [...form.querySelectorAll(".wizard-step")];
+  const progressItems = [...document.querySelectorAll("[data-progress-step]")];
+  const previousButton = document.getElementById("prev-step");
+  const nextButton = document.getElementById("next-step");
+  const submitButton = document.getElementById("submit-radar");
+  const stepStatus = document.getElementById("step-status");
+  const summaryGrid = document.getElementById("summary-grid");
+  const successPanel = document.getElementById("simulation-success");
+  const regionsFieldset = document.getElementById("regiones-fieldset");
+  const regionCheckboxes = [...document.querySelectorAll(".region")];
+  let currentStep = 1;
+  let productCounter = 1;
+  let exclusionCounter = 1;
+  let simulatedRecord = null;
+  window.FARO_LOCAL_SIMULATION = null;
 
-function obtenerRegionesSeleccionadas() {
-    // EXCEPCIÓN: Si "Todas las regiones" está marcado, devolvemos un array vacío.
-    if (todas && todas.checked) {
-        return [];
+  const getValue = (id) => document.getElementById(id)?.value.trim() || "";
+  const getCheckedValue = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value || "";
+  const selectedText = (id) => {
+    const element = document.getElementById(id);
+    return element?.selectedOptions[0]?.textContent.trim() || "";
+  };
+  const listValues = (selector) => [...form.querySelectorAll(selector)].map((input) => input.value.trim()).filter(Boolean);
+
+  function normalizeTextArray(values, splitItems = false) {
+    const expandedValues = splitItems
+      ? values.flatMap((value) => value.split(/[,;\n]/))
+      : values;
+    const seen = new Set();
+    return expandedValues.reduce((items, value) => {
+      const normalizedValue = value.trim().replace(/\s+/g, " ");
+      const comparisonKey = normalizedValue.toLocaleLowerCase("es-CL");
+      if (!normalizedValue || seen.has(comparisonKey)) return items;
+      seen.add(comparisonKey);
+      items.push(normalizedValue);
+      return items;
+    }, []);
+  }
+
+  function normalizeIntegerArray(values) {
+    return [...new Set(values.map((value) => Number.parseInt(value, 10)).filter(Number.isInteger))];
+  }
+
+  function nullableInteger(value) {
+    if (value === "") return null;
+    const parsedValue = Number(value);
+    return Number.isInteger(parsedValue) ? parsedValue : null;
+  }
+
+  function normalizeSeal(value) {
+    if (value === "SI") return true;
+    if (value === "NO") return false;
+    return null;
+  }
+
+  function errorContainer(element) {
+    return element?.closest(".field, fieldset, .terms-box") || null;
+  }
+
+  function setError(element, errorId, message) {
+    const error = document.getElementById(errorId);
+    if (error) error.textContent = message;
+    if (element) {
+      element.setAttribute("aria-invalid", "true");
+      errorContainer(element)?.classList.add("has-error");
     }
-    
-    const seleccionadas = [];
-    regiones.forEach(r => { if (r.checked) { seleccionadas.push(r.value); } });
-    return seleccionadas;
-}
+  }
 
-// Function asistente para capturar textos limpios
-function obtenerValor(id) {
-    const el = document.getElementById(id);
-    if (!el || el.offsetParent === null) {
-        return "";
+  function clearError(element, errorId) {
+    const error = document.getElementById(errorId);
+    if (error) error.textContent = "";
+    if (element) {
+      element.removeAttribute("aria-invalid");
+      errorContainer(element)?.classList.remove("has-error");
     }
-    return el.value.trim();
-}
+  }
 
-function formatearRUT(rut) {
-  // 1. Limpiamos todo (quitamos puntos, guiones y espacios) y pasamos a mayúsculas
-  let limpio = rut.replace(/[^0-9kK]/g, '').toUpperCase();
-  if (limpio.length < 2) return limpio;
-  
-  // 2. Separamos el dígito verificador del cuerpo
-  let cuerpo = limpio.slice(0, -1);
-  let dv = limpio.slice(-1);
-  
-  // 3. Le agregamos los puntos al cuerpo usando una expresión regular
-  cuerpo = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  
-  // 4. Retornamos el formato oficial que te pide Mercado Público
-  return `${cuerpo}-${dv}`;
-}
+  function clearStepErrors(stepNumber) {
+    const step = steps.find((item) => Number(item.dataset.step) === stepNumber);
+    step?.querySelectorAll(".field-error").forEach((error) => { error.textContent = ""; });
+    step?.querySelectorAll("[aria-invalid]").forEach((element) => element.removeAttribute("aria-invalid"));
+    step?.querySelectorAll(".has-error").forEach((element) => element.classList.remove("has-error"));
+  }
 
+  function requireField(id, label) {
+    const element = document.getElementById(id);
+    const errorId = `${id}-error`;
+    clearError(element, errorId);
+    if (!getValue(id)) {
+      setError(element, errorId, `Ingresa ${label}.`);
+      return false;
+    }
+    return true;
+  }
 
-// =========================================================================
-// 2. PROCESAMIENTO Y ENVÍO CENTRALIZADO
-// =========================================================================
-const URL_SHEETS = "https://script.google.com/macros/s/AKfycbw8E7eFRYMdTlxouaoqF8_HlAWNs-VuUWYBWNbbOHg14umBTjNc_rR01pq-WFSv34Tu/exec";
-const form = document.getElementById("clienteForm");
+  function parseRut(rut) {
+    if (typeof rut !== "string") return null;
+    const raw = rut.trim();
+    const plain = /^(\d{7,8})-([0-9kK])$/.exec(raw);
+    const dotted = /^(\d{1,2})\.(\d{3})\.(\d{3})-([0-9kK])$/.exec(raw);
+    if (!plain && !dotted) return null;
+    const body = plain ? plain[1] : `${dotted[1]}${dotted[2]}${dotted[3]}`;
+    const digit = (plain ? plain[2] : dotted[4]).toUpperCase();
+    if (!/^\d{7,8}$/.test(body) || /^0+$/.test(body)) return null;
+    return { body, digit };
+  }
 
-if (form) {
-    form.addEventListener("submit", async (e) => {
-        // Siempre frenamos el envío nativo al inicio para manejarlo con fetch/validaciones
-        e.preventDefault(); 
+  function isValidRut(rut) {
+    const parsed = parseRut(rut);
+    if (!parsed) return false;
+    const { body, digit: suppliedDigit } = parsed;
+    let sum = 0;
+    let multiplier = 2;
+    for (let index = body.length - 1; index >= 0; index -= 1) {
+      sum += Number(body[index]) * multiplier;
+      multiplier = multiplier === 7 ? 2 : multiplier + 1;
+    }
+    const result = 11 - (sum % 11);
+    const expectedDigit = result === 11 ? "0" : result === 10 ? "K" : String(result);
+    return suppliedDigit === expectedDigit;
+  }
 
-        // 1. Buscamos el botón de envío dentro del formulario
-        const botonEnvio = form.querySelector('.btn') || form.querySelector('button[type="submit"]');        
-        
-        // JUGADA MAESTRA ANTI-SPAM (HONEYPOT)
-        const campoTrampa = document.querySelector("#segundo_apellido input") ? document.querySelector("#segundo_apellido input").value.trim() : "";
-        if (campoTrampa !== "") {
-            console.warn("Spam detectado. Bloqueando envío silenciosamente.");
-            return; // Muere la ejecución aquí
-        }
-        
-        // VALIDACIÓN DE CORREOS
-        const correo = obtenerValor("correo");
-        const correo2 = obtenerValor("correo2");
-        if (correo && correo2 && correo !== correo2) {
-            alert("Los correos no coinciden.");
-            return;
-        }
-        
-        // VALIDACIÓN DE REGIONES
-        const regionesSeleccionadas = obtenerRegionesSeleccionadas();
-        if (regionesSeleccionadas.length === 0 && (!todas || !todas.checked)) {
-            alert("Debes seleccionar al menos una región de cobertura.");
-            return;
-        }
+  function formatRut(rut) {
+    const parsed = parseRut(rut);
+    if (!parsed) return typeof rut === "string" ? rut.trim() : "";
+    const body = parsed.body.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return `${body}-${parsed.digit}`;
+  }
 
-        // VALIDACIÓN ANTIPILLOS: 3 PRODUCTOS/SERVICIOS (Al menos uno obligatorio)
-        const input1 = document.getElementById('prod_1');
-        if (input1) input1.setCustomValidity(""); // Limpieza previa
+  function focusFirstError(stepNumber) {
+    const step = steps.find((item) => Number(item.dataset.step) === stepNumber);
+    step?.querySelector("[aria-invalid='true']")?.focus();
+  }
 
-        const p1 = obtenerValor('prod_1');
-        const p2 = obtenerValor('prod_2');
-        const p3 = obtenerValor('prod_3');
-        const listaProductos = [p1, p2, p3].filter(producto => producto !== "");
+  function validateStepOne() {
+    clearStepErrors(1);
+    let valid = true;
+    valid = requireField("empresa", "el nombre de tu empresa") && valid;
+    valid = requireField("rut_empresa", "el RUT de tu empresa") && valid;
+    valid = requireField("contacto", "el nombre de contacto") && valid;
+    valid = requireField("correo", "tu correo electrónico") && valid;
+    valid = requireField("correo2", "la confirmación de tu correo") && valid;
+    valid = requireField("region", "tu región") && valid;
+    valid = requireField("experiencia", "tu nivel de experiencia") && valid;
+    valid = requireField("inscrito", "tu situación en el Registro de Proveedores") && valid;
 
-        if (listaProductos.length === 0) {
-            if (input1) {
-                input1.setCustomValidity("Por favor, escribe al menos un producto o servicio para tu radar.");
-                input1.reportValidity();
-            } else {
-                alert("Por favor, ingresa al menos un producto o servicio.");
-            }
-            return;
-        }
-        const productosFormateados = listaProductos.join("|");
+    const rutInput = document.getElementById("rut_empresa");
+    if (getValue("rut_empresa") && !isValidRut(getValue("rut_empresa"))) {
+      setError(rutInput, "rut-error", "Ingresa un RUT chileno válido, incluido su dígito verificador.");
+      valid = false;
+    }
 
-        // PROCESAMIENTO DE EXCLUSIONES (Opcionales, unidos por Pipe)
-        const e1 = obtenerValor('exc_1');
-        const e2 = obtenerValor('exc_2');
-        const e3 = obtenerValor('exc_3');
-        const listaExclusiones = [e1, e2, e3].filter(exc => exc !== "");
-        const exclusionesUnidas = listaExclusiones.join('|');
+    const email = document.getElementById("correo");
+    if (getValue("correo") && !email.validity.valid) {
+      setError(email, "correo-error", "Ingresa un correo electrónico válido.");
+      valid = false;
+    }
+    const emailConfirmation = document.getElementById("correo2");
+    if (getValue("correo2") && !emailConfirmation.validity.valid) {
+      setError(emailConfirmation, "correo2-error", "Ingresa un correo electrónico válido.");
+      valid = false;
+    } else if (getValue("correo") && getValue("correo2") && getValue("correo").toLowerCase() !== getValue("correo2").toLowerCase()) {
+      setError(emailConfirmation, "correo2-error", "Los correos electrónicos no coinciden.");
+      valid = false;
+    }
+    return valid;
+  }
 
-        // CAPTURA DE NUEVOS FILTROS (Montos y Sello)
-        const montoMinimo = obtenerValor("monto_min");
-        const montoMaximo = obtenerValor("monto_max");
-        
-        // Rescatamos Sello Mujer (Funciona si es Select o Radio Buttons con name="Sello_Mujer")
-        const elSelloRadio = document.querySelector('input[name="Sello_Mujer"]:checked');
-        const elSelloSelect = document.getElementById("sello_mujer");
-        const selloMujerValor = elSelloRadio ? elSelloRadio.value : (elSelloSelect ? elSelloSelect.value : "NO");
+  function validateStepTwo() {
+    clearStepErrors(2);
+    let valid = requireField("rubros", "al menos un rubro comercial");
+    const products = listValues("input[name='productos[]']");
+    const firstProduct = form.querySelector("input[name='productos[]']");
+    if (!products.length) {
+      setError(firstProduct, "productos-error", "Agrega al menos un producto o servicio para tu radar.");
+      valid = false;
+    }
+    const flexibilityGroup = document.getElementById("flexibilidad-group");
+    if (!getCheckedValue("flexibilidad")) {
+      setError(flexibilityGroup, "flexibilidad-error", "Selecciona una opción de flexibilidad.");
+      valid = false;
+    }
+    return valid;
+  }
 
-        // 🚀 LA JUGADA DE FEEDBACK: Activamos el estado "Enviando" justo antes del fetch
-        if (botonEnvio) {
-            botonEnvio.disabled = true; // Bloquea nuevos clicks accidentales
-            botonEnvio.innerText = "Conectando con el Radar..."; // Cambia el texto
-            botonEnvio.style.opacity = "0.7";
-            botonEnvio.style.cursor = "not-allowed";
-        }
-        
-        
-        // 🏢 CONSTRUCCIÓN DE LA FICHA CLEAN PARA EL BACKEND
-        const ficha = {
-            RUT: formatearRUT(obtenerValor("rut_empresa")),
-            EMPRESA: obtenerValor("empresa"),
-            CONTACTO: obtenerValor("contacto"),
-            CORREO: correo,
-            WHATSAPP: obtenerValor("whatsapp"), 
-            REGION: obtenerValor("region"), 
-            EXPERIENCIA: obtenerValor("experiencia"),
-            INSCRITO: obtenerValor("inscrito"),
-            COBERTURA: regionesSeleccionadas, // Enviará [] si seleccionó "Todas"
-            PRODUCTOS_SERVICIOS: productosFormateados, 
-            EXCLUSIONES: exclusionesUnidas,
-            MONTO_MIN: montoMinimo,
-            MONTO_MAX: montoMaximo,
-            SELLO_MUJER: selloMujerValor,
-            PLAN: "GRATUITO",
-            ESTADO: "activo",
-            ULTIMO_CORREO: ""
-        };
-        
-        console.log("Enviando datos estructurados al radar:", ficha);
-        
-        try {
-            const respuesta = await fetch(URL_SHEETS, {method: "POST", body: JSON.stringify(ficha)});
-            const data = await respuesta.json();
-            console.log("Respuesta del servidor:", data);
-            // 🚥 CONTROL DE FLUJO SEGÚN RESPUESTA DEL BACKEND
-            if (data.success) {
-                // Humano nuevo impecable -> va a página de gracias
-                window.location.href = "gracias.html";
-            }
-            else if (data.motivo === "PRUEBA_CADUCADA") {
-                // 🛑 ATANQUE MAESTRO: Ya usó sus 30 días gratis -> Redirección inmediata a planes de pago
-                window.location.href = "planes.html";
-            }
-            else if (data.motivo === "RADAR_ACTIVO") {
-                // Ya se encuentra registrado y vigente -> Se le avisa amablemente y se libera el botón
-                alert("¡Atención! Esta empresa o correo ya cuenta con un Radar activo y escaneando Mercado Público. Si necesitas modificar tus palabras clave o tienes dudas, por favor contáctanos.");
-                if (botonEnvio) {
-                    botonEnvio.disabled = false;
-                    botonEnvio.innerText = "🚀 ACTIVA TU PRUEBA GRATUITA"; 
-                    botonEnvio.style.opacity = "1";
-                    botonEnvio.style.cursor = "pointer";
-                }
-            }
-        }
-        catch (error) {
-            console.error("Error al enviar a la base de datos:", error);
-            alert("No fue posible guardar la información.");
-                // 🔄 Si falla, devolvemos el botón a su estado original para que puedan reintentar
-        if (botonEnvio) {
-                botonEnvio.disabled = false;
-                botonEnvio.innerText = "🚀 ACTIVA TU PRUEBA GRATUITA"; // Acá cambiamos el teto del botón
-                botonEnvio.style.opacity = "1";
-                botonEnvio.style.cursor = "pointer";
-            }
-        }
+  function validateStepThree() {
+    clearStepErrors(3);
+    let valid = true;
+    const coverageGroup = document.getElementById("cobertura-tipo-group");
+    const coverageType = getCheckedValue("cobertura_tipo");
+    if (!coverageType) {
+      setError(coverageGroup, "cobertura-error", "Selecciona el alcance de tu cobertura.");
+      valid = false;
+    }
+    if (coverageType === "REGIONAL" && !regionCheckboxes.some((region) => region.checked)) {
+      setError(regionsFieldset, "regiones-error", "Selecciona al menos una región de cobertura.");
+      valid = false;
+    }
+
+    const minimumInput = document.getElementById("monto_min");
+    const maximumInput = document.getElementById("monto_max");
+    const minimum = getValue("monto_min") === "" ? null : Number(getValue("monto_min"));
+    const maximum = getValue("monto_max") === "" ? null : Number(getValue("monto_max"));
+    if (minimum !== null && (!Number.isFinite(minimum) || !Number.isInteger(minimum) || minimum < 0)) {
+      setError(minimumInput, "monto_min-error", "El monto mínimo debe ser un número entero igual o mayor que cero.");
+      valid = false;
+    }
+    if (maximum !== null && (!Number.isFinite(maximum) || !Number.isInteger(maximum) || maximum < 0)) {
+      setError(maximumInput, "monto_max-error", "El monto máximo debe ser un número entero igual o mayor que cero.");
+      valid = false;
+    }
+    if (minimum !== null && maximum !== null && maximum < minimum) {
+      setError(maximumInput, "monto_max-error", "El monto máximo no puede ser menor que el mínimo.");
+      valid = false;
+    }
+
+    const sealGroup = document.getElementById("sello-group");
+    if (!getCheckedValue("Sello_Mujer")) {
+      setError(sealGroup, "sello-error", "Selecciona una opción para Sello Empresa Mujer.");
+      valid = false;
+    }
+    return valid;
+  }
+
+  function validateStepFour() {
+    clearStepErrors(4);
+    const terms = document.getElementById("acepta_terminos");
+    const alerts = document.getElementById("acepta_alertas");
+    let valid = true;
+    if (!terms.checked) {
+      setError(terms, "terminos-error", "Debes aceptar las condiciones para activar la simulación.");
+      valid = false;
+    }
+    if (!alerts.checked) {
+      setError(alerts, "alertas-error", "Debes aceptar la recepción de alertas para activar tu radar.");
+      valid = false;
+    }
+    return valid;
+  }
+
+  function validateStep(stepNumber) {
+    const validators = { 1: validateStepOne, 2: validateStepTwo, 3: validateStepThree, 4: validateStepFour };
+    return validators[stepNumber]();
+  }
+
+  function showStep(stepNumber, shouldFocus = true) {
+    currentStep = stepNumber;
+    steps.forEach((step) => {
+      const active = Number(step.dataset.step) === stepNumber;
+      step.hidden = !active;
+      step.classList.toggle("is-active", active);
     });
-}
+    progressItems.forEach((item) => {
+      const number = Number(item.dataset.progressStep);
+      item.classList.toggle("is-active", number === stepNumber);
+      item.classList.toggle("is-complete", number < stepNumber);
+      if (number === stepNumber) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    previousButton.hidden = stepNumber === 1;
+    nextButton.hidden = stepNumber === 4;
+    submitButton.hidden = stepNumber !== 4;
+    stepStatus.textContent = `Paso ${stepNumber} de 4`;
+    successPanel.hidden = true;
+    if (stepNumber === 4) updateSummary();
+    if (shouldFocus) {
+      document.querySelector(`[data-step="${stepNumber}"] h2`)?.focus?.();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function createDynamicRow(listId) {
+    const isProduct = listId === "productos-list";
+    const counter = isProduct ? ++productCounter : ++exclusionCounter;
+    const prefix = isProduct ? "prod" : "exc";
+    const noun = isProduct ? "producto o servicio" : "exclusión";
+    const row = document.createElement("div");
+    row.className = "dynamic-row";
+    const label = document.createElement("label");
+    label.className = "sr-only";
+    label.htmlFor = `${prefix}_${counter}`;
+    label.textContent = noun;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = `${prefix}_${counter}`;
+    input.name = isProduct ? "productos[]" : "exclusiones[]";
+    input.placeholder = isProduct ? "Escribe un producto o servicio" : "Escribe algo que no quieres recibir";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-field";
+    remove.setAttribute("aria-label", `Quitar ${noun}`);
+    remove.title = "Quitar";
+    remove.textContent = "×";
+    row.append(label, input, remove);
+    return row;
+  }
+
+  function updateCoverageVisibility() {
+    const regional = getCheckedValue("cobertura_tipo") === "REGIONAL";
+    regionsFieldset.hidden = !regional;
+    if (getCheckedValue("cobertura_tipo")) clearError(document.getElementById("cobertura-tipo-group"), "cobertura-error");
+  }
+
+  function formatCurrency(value) {
+    if (value === "") return "Sin límite";
+    return new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 }).format(Number(value));
+  }
+
+  function displayLabel(value, labels) {
+    return labels[value] || value || "Sin información";
+  }
+
+  function addSummaryCard(title, stepNumber, items) {
+    const article = document.createElement("article");
+    article.className = "summary-card";
+    const header = document.createElement("header");
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.dataset.editStep = String(stepNumber);
+    edit.textContent = "Editar";
+    header.append(heading, edit);
+    const list = document.createElement("dl");
+    items.forEach(([term, description]) => {
+      const wrapper = document.createElement("div");
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = term;
+      dd.textContent = description || "Sin información";
+      wrapper.append(dt, dd);
+      list.append(wrapper);
+    });
+    article.append(header, list);
+    summaryGrid.append(article);
+  }
+
+  function selectedRegionNames() {
+    return regionCheckboxes.filter((region) => region.checked).map((region) => region.closest("label").innerText.trim());
+  }
+
+  function updateSummary() {
+    summaryGrid.replaceChildren();
+    const experienceLabels = { NUNCA: "Nunca ha participado", OCASIONAL: "Participación ocasional", FRECUENTE: "Participación frecuente" };
+    const providerLabels = { SI: "Sí", NO: "No", NO_SE: "No sabe" };
+    const flexibilityLabels = { SI_RELACIONADOS: "Puede ofrecer alternativas relacionadas", SI_ENCARGO: "Puede conseguir productos por encargo", NO: "Solo coincidencias exactas" };
+    const sealLabels = { SI: "Sí", NO: "No", NO_SE: "No sabe" };
+    const coverage = getCheckedValue("cobertura_tipo") === "NACIONAL" ? "Todo Chile" : selectedRegionNames().join(", ");
+    addSummaryCard("Tu empresa", 1, [
+      ["Empresa", getValue("empresa")], ["RUT", formatRut(getValue("rut_empresa"))], ["Contacto", getValue("contacto")],
+      ["Correo", getValue("correo")], ["WhatsApp", getValue("whatsapp") || "No informado"], ["Ubicación", selectedText("region")],
+      ["Experiencia", displayLabel(getValue("experiencia"), experienceLabels)], ["Registro de Proveedores", displayLabel(getValue("inscrito"), providerLabels)]
+    ]);
+    addSummaryCard("Tu oferta", 2, [
+      ["Rubros", getValue("rubros")], ["Productos o servicios", listValues("input[name='productos[]']").join(", ")],
+      ["Exclusiones", listValues("input[name='exclusiones[]']").join(", ") || "Sin exclusiones"], ["Flexibilidad", displayLabel(getCheckedValue("flexibilidad"), flexibilityLabels)]
+    ]);
+    addSummaryCard("Tu alcance", 3, [
+      ["Cobertura", coverage], ["Monto mínimo", formatCurrency(getValue("monto_min"))], ["Monto máximo", formatCurrency(getValue("monto_max"))],
+      ["Sello Empresa Mujer", displayLabel(getCheckedValue("Sello_Mujer"), sealLabels)]
+    ]);
+  }
+
+  function buildRecord() {
+    const nationalCoverage = getCheckedValue("cobertura_tipo") === "NACIONAL";
+    return {
+      nombre_empresa: getValue("empresa"),
+      rut_empresa: formatRut(getValue("rut_empresa")),
+      contacto: getValue("contacto"),
+      correo: getValue("correo").toLocaleLowerCase("es-CL"),
+      whatsapp: getValue("whatsapp") || null,
+      region_empresa: nullableInteger(getValue("region")),
+      experiencia: getValue("experiencia"),
+      inscrito: getValue("inscrito"),
+      rubros_macro: normalizeTextArray([getValue("rubros")], true),
+      productos_estrella: normalizeTextArray(listValues("input[name='productos[]']")),
+      exclusiones: normalizeTextArray(listValues("input[name='exclusiones[]']")),
+      flexibilidad_comercial: getCheckedValue("flexibilidad"),
+      cobertura_tipo: getCheckedValue("cobertura_tipo"),
+      cobertura: nationalCoverage ? [] : normalizeIntegerArray(regionCheckboxes.filter((region) => region.checked).map((region) => region.value)),
+      monto_min: nullableInteger(getValue("monto_min")),
+      monto_max: nullableInteger(getValue("monto_max")),
+      sello_mujer: normalizeSeal(getCheckedValue("Sello_Mujer")),
+      acepta_terminos: document.getElementById("acepta_terminos").checked,
+      acepta_alertas: document.getElementById("acepta_alertas").checked,
+      segundo_apellido: getValue("segundo_apellido")
+    };
+  }
+
+  nextButton.addEventListener("click", () => {
+    if (!validateStep(currentStep)) {
+      focusFirstError(currentStep);
+      return;
+    }
+    showStep(currentStep + 1);
+  });
+
+  previousButton.addEventListener("click", () => showStep(currentStep - 1));
+
+  form.addEventListener("click", (event) => {
+    const addButton = event.target.closest("[data-add-to]");
+    if (addButton) {
+      const list = document.getElementById(addButton.dataset.addTo);
+      const row = createDynamicRow(addButton.dataset.addTo);
+      list.append(row);
+      row.querySelector("input").focus();
+      return;
+    }
+    const removeButton = event.target.closest(".remove-field");
+    if (removeButton) {
+      const row = removeButton.closest(".dynamic-row");
+      const list = row.closest(".dynamic-list");
+      const isProduct = list.id === "productos-list";
+      if (isProduct && list.children.length === 1) row.querySelector("input").value = "";
+      else row.remove();
+      return;
+    }
+    const editButton = event.target.closest("[data-edit-step]");
+    if (editButton) showStep(Number(editButton.dataset.editStep));
+  });
+
+  form.addEventListener("input", (event) => {
+    const element = event.target;
+    if (element.id) clearError(element, `${element.id}-error`);
+    if (element.name === "productos[]") clearError(form.querySelector("input[name='productos[]']"), "productos-error");
+  });
+
+  form.addEventListener("change", (event) => {
+    const element = event.target;
+    if (element.name === "cobertura_tipo") updateCoverageVisibility();
+    if (element.name === "flexibilidad") clearError(document.getElementById("flexibilidad-group"), "flexibilidad-error");
+    if (element.name === "Sello_Mujer") clearError(document.getElementById("sello-group"), "sello-error");
+    if (element.classList.contains("region")) clearError(regionsFieldset, "regiones-error");
+    if (element.id === "acepta_terminos") clearError(element, "terminos-error");
+    if (element.id === "acepta_alertas") clearError(element, "alertas-error");
+  });
+
+  document.getElementById("rut_empresa").addEventListener("blur", (event) => {
+    if (event.target.value.trim()) event.target.value = formatRut(event.target.value);
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    for (let stepNumber = 1; stepNumber <= 3; stepNumber += 1) {
+      if (!validateStep(stepNumber)) {
+        showStep(stepNumber);
+        focusFirstError(stepNumber);
+        return;
+      }
+    }
+    if (!validateStepFour()) {
+      focusFirstError(4);
+      return;
+    }
+
+    const candidateRecord = buildRecord();
+    const registrationEndpoint = window.FARO_REGISTRATION_ENDPOINT || (["faro-testing.web.app", "faro-testing.firebaseapp.com"].includes(location.hostname)
+      ? "https://hgffemxgrfpmavwrijwf.supabase.co/functions/v1/registrar-cliente" : "");
+    if (registrationEndpoint) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Enviando solicitud…";
+      try {
+        const response = await fetch(registrationEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(candidateRecord)
+        });
+        const result = await response.json();
+        if (response.status !== 202 || result?.ok !== true || result.status !== "PENDING") throw new Error(result.code || "REGISTRATION_FAILED");
+        const maskedEmail = typeof result.correo === "string" ? result.correo : "";
+        window.location.assign(`gracias.html${maskedEmail ? `#correo=${encodeURIComponent(maskedEmail)}` : ""}`);
+      } catch (_) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Solicitar mi prueba gratuita";
+        const notice = form.querySelector(".wizard-notice p");
+        notice.textContent = "No fue posible procesar la solicitud. Revisa tus datos e inténtalo nuevamente más tarde.";
+        notice.parentElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    if (!["localhost","127.0.0.1","[::1]"].includes(location.hostname)) {
+      form.querySelector(".wizard-notice p").textContent = "El registro todavía no está habilitado.";
+      return;
+    }
+    if (candidateRecord.segundo_apellido) {
+      window.FARO_LOCAL_SIMULATION = { resultado: "descartado_silenciosamente" };
+      steps.forEach((step) => { step.hidden = true; });
+      document.querySelector(".wizard-actions").hidden = true;
+      successPanel.hidden = false;
+      successPanel.focus();
+      return;
+    }
+
+    simulatedRecord = candidateRecord;
+    window.FARO_LOCAL_SIMULATION = simulatedRecord;
+    steps.forEach((step) => { step.hidden = true; });
+    document.querySelector(".wizard-actions").hidden = true;
+    successPanel.hidden = false;
+    successPanel.focus();
+  });
+
+  document.getElementById("restart-wizard").addEventListener("click", () => {
+    document.querySelector(".wizard-actions").hidden = false;
+    showStep(4);
+  });
+
+  updateCoverageVisibility();
+  showStep(1, false);
+})();

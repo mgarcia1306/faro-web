@@ -1,59 +1,54 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>
-FARO | Registro completado
-</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Solicitud de prueba FARO pendiente de confirmación de correo.">
+  <title>FARO | Confirma tu correo</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/favicon.ico">
 </head>
-
-<body>
-
-<header class="hero">
-<a href="https://mgarcia1306.github.io/faro-web/index.html"><img src="img/logo.png" class="logo" alt="FARO"></a>
-<h1>
-🎉 ¡Tu prueba gratuita ha sido activada!
-</h1>
-<p>
-Gracias por confiar en FARO.
-</p>
-<p>
-Desde hoy comenzaremos a monitorear las mejores oportunidades para tu empresa.
-</p>
-</header>
-
-<section class="gratis">
-<h2>
-¿Qué ocurrirá ahora?
-</h2>
-<ul>
-<li>
-Revisaremos oportunidades 2 veces al día
-</li>
-<li>
-Recibirás correos automáticos aunque no existan novedades
-</li>
-<li>
-Te avisaremos cuando encontremos oportunidades compatibles
-</li>
-<li>
-Tu prueba gratuita durará 30 días
-</li>
-</ul>
-<a href="index.html" class="btn">
-Volver al inicio
-</a>
-</section>
-
-<footer>
-<p>
-© FARO 2026
-</p>
-</footer>
-
+<body class="status-page">
+  <main class="status-shell">
+    <a class="status-brand" href="index.html" aria-label="FARO, volver al inicio"><img src="img/logo.png" alt="FARO"></a>
+    <section class="status-card" aria-labelledby="pending-title">
+      <div class="status-icon" aria-hidden="true">✉</div>
+      <p class="eyebrow">Confirmación pendiente</p>
+      <h1 id="pending-title">¡Estás a un paso de encender tu FARO!</h1>
+      <p>Si tu solicitud admite un nuevo envío, recibirás las instrucciones en <strong id="registered-email">el correo registrado</strong>.</p>
+      <div class="status-note">
+        <strong>Revisa tu bandeja de entrada y la carpeta de spam.</strong>
+        <span>Tu radar permanece pendiente de activación y los 30 días gratuitos todavía no han comenzado.</span>
+      </div>
+      <p class="status-caption">Por seguridad, FARO no activa el servicio hasta que confirmes el correo mediante una acción explícita.</p>
+      <section class="resend-panel" aria-labelledby="resend-title">
+        <h2 id="resend-title">¿No recibiste tu código?</h2>
+        <p>Solicita un nuevo código con los datos de tu registro.</p>
+        <form id="resend-form" method="post" autocomplete="off">
+          <div class="activation-code-field"><label for="resend-rut">RUT de la empresa</label><input id="resend-rut" required maxlength="12" placeholder="12.345.678-5"></div>
+          <div class="activation-code-field"><label for="resend-email">Correo registrado</label><input id="resend-email" type="email" required maxlength="254"></div>
+          <div class="honeypot-field" aria-hidden="true"><label for="resend-trap">Segundo apellido</label><input id="resend-trap" tabindex="-1" autocomplete="off"></div>
+          <button class="btn" id="resend-submit" type="submit" disabled>Solicitar nuevo código</button>
+          <p id="resend-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="status-caption">Hasta dos reenvíos en 24 horas, separados por al menos 15 minutos. También se aplican límites de seguridad.</p>
+        <noscript>Activa JavaScript para solicitar un código.</noscript>
+      </section>
+      <a href="activacion.html" class="btn">Ya tengo mi código</a>
+      <p class="status-caption"><a href="index.html">Volver al inicio</a></p>
+    </section>
+  </main>
+  <footer class="wizard-footer"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p></footer>
+  <script>
+    (() => {
+      const fragment = new URLSearchParams(window.location.hash.slice(1));
+      const maskedEmail = fragment.get("correo");
+      if (maskedEmail && /^[^\s@]{1,40}@[^\s@]{1,120}$/.test(maskedEmail)) {
+        document.getElementById("registered-email").textContent = maskedEmail;
+      }
+      if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+    })();
+  </script>
+  <script src="js/reenvio.js" defer></script>
 </body>
-
 </html>

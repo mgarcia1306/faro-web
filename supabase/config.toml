@@ -1,0 +1,11 @@
+[functions.registrar-cliente]
+verify_jwt = false
+
+[functions.activar-cliente]
+verify_jwt = false
+
+[functions.recordar-activacion]
+verify_jwt = false
+
+[functions.solicitar-reenvio]
+verify_jwt = false

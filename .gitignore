@@ -1,0 +1,22 @@
+# Credenciales y variables de entorno
+.env
+.env.*
+!.env.example
+
+# Dependencias
+node_modules/
+
+# Archivos temporales de Supabase
+supabase/.temp/
+
+# Archivos temporales de Firebase
+.firebase/
+firebase-debug*.log
+
+# Archivos comprimidos de respaldo
+*.zip
+
+# Firebase Hosting generated files
+/public/
+/.hosting-build-*/
+/.hosting-backup-*/

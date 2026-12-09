@@ -1,244 +1,272 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FARO | Prueba Gratuita</title>
+  <meta name="description" content="Configura tu radar FARO para encontrar oportunidades de Compras Ágiles relevantes para tu empresa.">
+  <title>FARO | Configura tu radar</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/favicon.ico">
 </head>
+<body class="wizard-page">
+  <a class="skip-link" href="#wizard-form">Saltar al formulario</a>
 
-<body>
-  <header class="hero">
-    <a href="index.html"><img src="img/logo.webp" class="logo" alt="FARO"></a>
-    <h1>Prueba Gratuita FARO</h1>
+  <header class="wizard-header">
+    <div class="wizard-header__inner">
+      <a class="wizard-header__brand" href="index.html" aria-label="FARO, volver al inicio">
+        <img src="img/logo.png" alt="FARO">
+      </a>
+      <a class="wizard-header__back" href="index.html"><span aria-hidden="true">←</span> Volver al inicio</a>
+    </div>
   </header>
-    <section class="gratis-form" style="padding:20px;">
-      <h2>Durante 30 días monitorearemos Compras Ágiles por ti.</h2>
-      <ul>
-        <li> 2 monitoreos diarios</li>
-        <li> Hasta 3 productos o servicios</li>
-        <li> Correos automáticos con informes</li>        
-        <li> Score FARO de cada organismo para que cotices con confianza</li>
-      </ul>
-    </section>
-  
 
-  <section class="formulario">
-    <div class="para">
-    <p>
-    Queremos asegurarnos de que solo recibas las oportunidades que realmente le interesan a tu negocio. 
-    Por eso, antes de activar tu acceso gratuito, te pedimos completar estos datos clave de tu empresa. 
-    Con esto, nuestro sistema sabrá exactamente qué buscar por ti. 
-    <h3 style="text-align:center; color:#0057d8; padding:15px">¡Comencemos! 🚀</h3>
-    </p>
-    </div>
-    <form id="clienteForm">
-
-      <h2>Datos de la empresa</h2>
-
-      <div class="form-group">
-        <label for="empresa" class="campo-requerido" title="Campo obligatorio">Nombre de tu empresa</label>
-        <input type="text" id="empresa" required>
-      </div>
-
-      <div class="form-group">
-        <label for="rut_empresa" class="campo-requerido" title="Campo obligatorio">RUT de tu empresa</label>
-        <input type="text" id="rut_empresa" required>
-      </div>
-
-      <div class="form-group">
-        <label for="contacto" class="campo-requerido" title="Campo obligatorio">Nombre de contacto</label>
-        <input type="text" id="contacto">
-      </div>
-
-      <div class="segundo_apellido">
-        <label for="contacto">Segundo apellido</label>
-        <input type="text" id="segundo_apellido">
-      </div>
-
-      <div class="form-group-row">
-        <div class="form-group">
-          <label for="correo" class="campo-requerido" title="Campo obligatorio">Correo electrónico</label>
-          <input type="email" id="correo" required>
-        </div>
-        
-        <div class="form-group">
-          <label for="correo2" class="campo-requerido" title="Campo obligatorio">Confirmar correo</label>
-          <input type="email" id="correo2" required>
-        </div>
-      </div>
-
-      <div class="form-group-row">
-        <div class="form-group">
-          <label for="whatsapp">Whatsapp</label>
-          <input type="text" id="whatsapp">
-        </div>
-        <div class="form-group">
-          <label for="region" class="campo-requerido" title="Campo obligatorio">Ubicación de tu empresa</label>
-          <select id="region" required>
-            <option value="">Seleccione</option>
-            <option>Arica y Parinacota</option>
-            <option>Tarapacá</option>
-            <option>Antofagasta</option>
-            <option>Atacama</option>
-            <option>Coquimbo</option>
-            <option>Valparaíso</option>
-            <option>Metropolitana</option>
-            <option>O'Higgins</option>
-            <option>Maule</option>
-            <option>Ñuble</option>
-            <option>Biobío</option>
-            <option>Araucanía</option>
-            <option>Los Ríos</option>
-            <option>Los Lagos</option>
-            <option>Aysén</option>
-            <option>Magallanes</option>
-          </select>
-        </div>
-      </div>
-
-      <h2>Experiencia</h2>
-
-      <div class="form-group">
-        <label for="experiencia" class="campo-requerido" title="Campo obligatorio">¿Has participado antes en Compras Ágiles de Mercado Público?</label>
-        <select id="experiencia" style="margin: 15px 0 0 0; width: 50%; display: block; padding: 8px;">
-          <option>Nunca</option>
-          <option>Sí, ocasionalmente</option>
-          <option>Sí, frecuentemente</option>
-        </select>
-      </div>
-
-<div class="form-group">
-  <label for="inscrito" class="campo-requerido" title="Campo obligatorio">¿Estás inscrito en el Registro de Proveedores?</label>
-  <!-- Aplicamos el margen, el 50% de ancho y display block para ordenar el flujo -->
-  <select id="inscrito" style="margin: 15px 0 0 0; width: 50%; display: block; padding: 8px;">
-    <option value="SI">Sí</option>
-    <option value="NO">No</option>
-    <option value="NO_SE">No estoy segura/o</option>
-  </select>
-</div>
-
-      <h2>Cobertura</h2>
-      <label class="campo-requerido" title="Campo obligatorio">
-        ¿Hasta dónde puedes despachar o prestar servicios? 
-        Elige todas las que apliquen
-      </label>
-      
-      <div id="cobertura" class="checkbox-grid">
-        <label class="checkbox-label full-width">
-          <input type="checkbox" id="todas-regiones"> <strong>Todas las regiones</strong>
-        </label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="15"> Arica y Parinacota</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="1"> Tarapacá</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="2"> Antofagasta</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="3"> Atacama</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="4"> Coquimbo</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="5"> Valparaíso</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="13"> Metropolitana</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="6"> O'Higgins</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="7"> Maule</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="16"> Ñuble</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="8"> Biobío</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="9"> Araucanía</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="14"> Los Ríos</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="10"> Los Lagos</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="11"> Aysén</label>
-        <label class="checkbox-label"><input type="checkbox" class="region" value="12"> Magallanes</label>
-      </div>
-
-      <h2>Servicios o productos de la empresa</h2>
-      <label class="form-help" title="Campo obligatorio">
-        <p>Productos o servicios que deseas monitorear.</p>
-        <p>La prueba gratuita permite monitorear <strong>hasta 3 productos o servicios específicos.</strong></p>
-      </label>
-      <div class="form-group">
-          <input id="prod_1" style="margin:15px 0 0 0; width:50%;" type="text" class="campo-requerido">
-          <input id="prod_2" style="margin:15px 0 0 0; width:50%;" type="text" class="campo-requerido">
-          <input id="prod_3" style="margin:15px 0 0 0; width:50%;" type="text" class="campo-requerido">
-      </div>
-
-
-      <h2>Excluir oportunidades</h2>
-    <label class="form-help" title="Campo opcional">
-      <p>Productos o servicios que NO deseas monitorear.</p>
-      <p>Puedes configurar <strong>hasta 3 exclusiones</strong> para ignorar ofertas que no te interesan.</p>
-    </label>
-    <div class="form-group">
-      <!-- Tres casillas limpias con IDs únicos -->
-      <input id="exc_1" style="margin:15px 0 0 0; width:50%;" type="text" placeholder="Ej: arriendo">
-      <input id="exc_2" style="margin:15px 0 0 0; width:50%;" type="text" placeholder="Ej: servicio técnico">
-      <input id="exc_3" style="margin:15px 0 0 0; width:50%;" type="text" placeholder="Ej: instalación">
+  <main class="wizard-shell">
+    <div class="wizard-intro">
+      <p class="eyebrow">Configuración personalizada</p>
+      <h1>Configura tu radar FARO</h1>
+      <p>Completa cuatro pasos breves para definir qué oportunidades son relevantes para tu empresa.</p>
     </div>
 
-      
-      <h2>Rango de montos para cotizar</h2>
-      <label class="form-help" title="Campo obligatorio">
-        <p>Define el tamaño de los negocios que FARO buscará para ti. </p>
-      </label>
-      <div class="form-group">
-          <label class="form-help" title="Campo obligatorio">
-            <p><strong>Monto mínimo:</strong></p>
-            <p>Te ayuda a descartar compras muy pequeñas que no cubren tus costos de despacho, </p>
-          </label>
-          <input id="monto_min" type="number" style="margin:0 0 15px 0; width:50%; height:45px; border-radius: 8px; border: 1px solid #ccc; padding: 0 12px; box-sizing: border-box;" type="text" class="campo-requerido" required="" placeholder="Ejemplo: 5000">
-          <label class="form-help" title="Campo obligatorio">
-            <p><strong>Monto máximo:</strong></p> 
-            <p>Filtra procesos que superen tu capacidad financiera actual</p>
-          </label>
-          <input id="monto_max" type="number" style="margin:0 0 15px 0; width:50%; height:45px; border-radius: 8px; border: 1px solid #ccc; padding: 0 12px; box-sizing: border-box;" type="text" class="campo-requerido" required="" placeholder="Ejemplo: 5000000">        
-      </div>      
+    <nav class="wizard-progress" aria-label="Progreso de configuración">
+      <ol>
+        <li class="is-active" data-progress-step="1" aria-current="step"><span>1</span><div><strong>Tu empresa</strong><small>Datos principales</small></div></li>
+        <li data-progress-step="2"><span>2</span><div><strong>Tu oferta</strong><small>Qué vendes</small></div></li>
+        <li data-progress-step="3"><span>3</span><div><strong>Tu alcance</strong><small>Dónde y cuánto</small></div></li>
+        <li data-progress-step="4"><span>4</span><div><strong>Tu radar</strong><small>Revisión final</small></div></li>
+      </ol>
+    </nav>
 
-   <h2>Sello Empresa Mujer</h2>
-    <p>¿Tu empresa cuenta con Sello Mujer activo? <span style="color: red;">*</span></p>
-    <p>El Estado otorga puntaje adicional en muchas Compras Ágiles a las empresas lideradas por mujeres.</p>  
-    <div class="form-group" style="margin:15px 0 0 0;">
-        <label>
-            <!-- Al ponerle 'required', el navegador obliga a marcar uno de los dos -->
-            <input type="radio" name="Sello_Mujer" value="SI" required> 
-            <span>Sí, tengo el sello activo</span>
-        </label>     
-        <label>
-            <input type="radio" name="Sello_Mujer" value="NO"> 
-            <span>No, no lo tengo</span>
-        </label>
-    </div>
-      
-      <!-- <div class="form-group">
-        <textarea id="productos-servicios" rows="4" placeholder="Ejemplo:&#10;instalacion de sistema CCTV&#10;guantes quirurgicos&#10;banqueteria y catering"></textarea>
-      </div>
-      -->
-      
-      <!-- <h2>Servicios o productos de la empresa</h2>
-      <label class="form-help" title="Campo obligatorio">
-        La prueba gratuita permite monitorear <strong>solo 2 rubros generales, productos o servicios.</strong>
-      </label>
-      <div class="form-group">
-        <input type="text" id="buscar" placeholder="Buscar producto o servicio...">
-        <div id="resultados"></div>
-        <div id="seleccionados"></div>
-      </div> -->
-
-     <!-- <h2>Tipo de oportunidades</h2>
-       <div class="checkbox-group">
-        <label class="checkbox-label"><input type="checkbox" checked id="licitaciones"> Licitaciones Públicas</label>
-        <label class="checkbox-label"><input type="checkbox" checked id="compras"> Compras Ágiles</label>
-        <label class="checkbox-label"><input type="checkbox" checked id="convenio"> Convenio Marco</label>
-        <label class="checkbox-label"><input type="checkbox" checked id="trato"> Trato Directo</label>
-      </div> -->
-
-      <h2>Términos</h2>
-      <div class="checkbox-group font-small">
-        <label class="checkbox-label" required class="campo-requerido" title="Campo obligatorio"><input type="checkbox" required> Acepto recibir correos automáticos de FARO.</label>
-        <label class="checkbox-label" required class="campo-requerido" title="Campo obligatorio"><input type="checkbox" required> Entiendo que la prueba gratuita dura 30 días.</label>
-        <label class="checkbox-label" required class="campo-requerido" title="Campo obligatorio"><input type="checkbox" required> Entiendo que la prueba gratuita monitorea solo hasta 3 productos o servicios y entrega al menos 2 informes diarios con novedades. Para más información, lee los <a href="tyc.html" target="_blank" rel="noopener noreferrer"> términos del servicio</a>.</label>
+    <form id="clienteForm" class="wizard-form" novalidate>
+      <div class="wizard-notice" role="note">
+        <span aria-hidden="true">i</span>
+        <p>La prueba de 30 días comienza cuando confirmas tu correo electrónico.</p>
       </div>
 
-      <button type="submit" class="btn btn-submit">🚀 ACTIVA TU PRUEBA GRATUITA</button>
+      <section class="wizard-step is-active" data-step="1" aria-labelledby="step-1-title">
+        <div class="wizard-step__heading">
+          <p>Paso 1 de 4</p>
+          <h2 id="step-1-title">Cuéntanos sobre tu empresa</h2>
+          <span>Usaremos estos datos para identificar el perfil general de tu negocio.</span>
+        </div>
+
+        <div class="field-grid">
+          <div class="field field--full">
+            <label for="empresa">Nombre de la empresa <span aria-hidden="true">*</span></label>
+            <input type="text" id="empresa" name="empresa" autocomplete="organization" required aria-describedby="empresa-error">
+            <p class="field-error" id="empresa-error" aria-live="polite"></p>
+          </div>
+          <div class="honeypot-field" aria-hidden="true">
+            <label for="segundo_apellido">Segundo apellido</label>
+            <input type="text" id="segundo_apellido" name="segundo_apellido" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="rut_empresa">RUT de la empresa <span aria-hidden="true">*</span></label>
+            <input type="text" id="rut_empresa" name="rut_empresa" inputmode="text" autocomplete="off" placeholder="Ej. 76.123.456-7" required aria-describedby="rut-help rut-error">
+            <small id="rut-help">Validaremos automáticamente el dígito verificador.</small>
+            <p class="field-error" id="rut-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="contacto">Nombre de contacto <span aria-hidden="true">*</span></label>
+            <input type="text" id="contacto" name="contacto" autocomplete="name" required aria-describedby="contacto-error">
+            <p class="field-error" id="contacto-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="correo">Correo electrónico <span aria-hidden="true">*</span></label>
+            <input type="email" id="correo" name="correo" autocomplete="email" required aria-describedby="correo-error">
+            <p class="field-error" id="correo-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="correo2">Confirmar correo <span aria-hidden="true">*</span></label>
+            <input type="email" id="correo2" name="correo_confirmacion" autocomplete="email" required aria-describedby="correo2-error">
+            <p class="field-error" id="correo2-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="whatsapp">WhatsApp <span class="optional">Opcional</span></label>
+            <input type="tel" id="whatsapp" name="whatsapp" autocomplete="tel" placeholder="Ej. +56 9 1234 5678" aria-describedby="whatsapp-error">
+            <p class="field-error" id="whatsapp-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="region">Región de ubicación <span aria-hidden="true">*</span></label>
+            <select id="region" name="region" required aria-describedby="region-error">
+              <option value="">Selecciona una región</option>
+              <option value="15">Arica y Parinacota</option><option value="1">Tarapacá</option><option value="2">Antofagasta</option><option value="3">Atacama</option>
+              <option value="4">Coquimbo</option><option value="5">Valparaíso</option><option value="13">Metropolitana</option><option value="6">O'Higgins</option>
+              <option value="7">Maule</option><option value="16">Ñuble</option><option value="8">Biobío</option><option value="9">Araucanía</option>
+              <option value="14">Los Ríos</option><option value="10">Los Lagos</option><option value="11">Aysén</option><option value="12">Magallanes</option>
+            </select>
+            <p class="field-error" id="region-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="experiencia">Experiencia en Mercado Público <span aria-hidden="true">*</span></label>
+            <select id="experiencia" name="experiencia" required aria-describedby="experiencia-error">
+              <option value="">Selecciona una opción</option>
+              <option value="NUNCA">Nunca he participado</option>
+              <option value="OCASIONAL">He participado ocasionalmente</option>
+              <option value="FRECUENTE">Participo frecuentemente</option>
+            </select>
+            <p class="field-error" id="experiencia-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="inscrito">Registro de Proveedores <span aria-hidden="true">*</span></label>
+            <select id="inscrito" name="inscrito" required aria-describedby="inscrito-error">
+              <option value="">Selecciona una opción</option>
+              <option value="SI">Sí, estoy inscrito/a</option>
+              <option value="NO">No estoy inscrito/a</option>
+              <option value="NO_SE">No estoy seguro/a</option>
+            </select>
+            <p class="field-error" id="inscrito-error" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wizard-step" data-step="2" aria-labelledby="step-2-title" hidden>
+        <div class="wizard-step__heading">
+          <p>Paso 2 de 4</p>
+          <h2 id="step-2-title">Define tu oferta</h2>
+          <span>Describe lo que vendes con palabras concretas, como lo buscaría un organismo comprador.</span>
+        </div>
+
+        <div class="field field--full">
+          <label for="rubros">Rubros comerciales principales <span aria-hidden="true">*</span></label>
+          <input type="text" id="rubros" name="rubros" placeholder="Ej. artículos de oficina, servicios informáticos" required aria-describedby="rubros-help rubros-error">
+          <small id="rubros-help">Puedes separar varios rubros con comas.</small>
+          <p class="field-error" id="rubros-error" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="dynamic-fieldset" data-list="productos">
+          <legend>Productos o servicios estrella <span aria-hidden="true">*</span></legend>
+          <p class="field-hint">Ejemplos: papel reciclado carta, mantención de computadores, servicio de banquetería.</p>
+          <div class="dynamic-list" id="productos-list">
+            <div class="dynamic-row"><label class="sr-only" for="prod_1">Producto o servicio</label><input type="text" id="prod_1" name="productos[]" placeholder="Escribe un producto o servicio"><button type="button" class="remove-field" aria-label="Quitar producto" title="Quitar">×</button></div>
+          </div>
+          <button type="button" class="add-field" data-add-to="productos-list"><span aria-hidden="true">+</span> Agregar otro producto o servicio</button>
+          <p class="field-error" id="productos-error" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="dynamic-fieldset" data-list="exclusiones">
+          <legend>Productos o servicios que deseas excluir <span class="optional">Opcional</span></legend>
+          <p class="field-hint">Ejemplos: arriendo, instalación, productos usados.</p>
+          <div class="dynamic-list" id="exclusiones-list">
+            <div class="dynamic-row"><label class="sr-only" for="exc_1">Exclusión</label><input type="text" id="exc_1" name="exclusiones[]" placeholder="Escribe algo que no quieres recibir"><button type="button" class="remove-field" aria-label="Quitar exclusión" title="Quitar">×</button></div>
+          </div>
+          <button type="button" class="add-field" data-add-to="exclusiones-list"><span aria-hidden="true">+</span> Agregar otra exclusión</button>
+        </fieldset>
+
+        <fieldset class="choice-fieldset" id="flexibilidad-group" aria-describedby="flexibilidad-error">
+          <legend>¿Puedes ofrecer productos relacionados o conseguirlos por encargo? <span aria-hidden="true">*</span></legend>
+          <div class="choice-cards choice-cards--three">
+            <label><input type="radio" name="flexibilidad" value="SI_RELACIONADOS"><span><strong>Sí, relacionados</strong><small>Puedo ofrecer alternativas cercanas.</small></span></label>
+            <label><input type="radio" name="flexibilidad" value="SI_ENCARGO"><span><strong>Sí, por encargo</strong><small>Puedo conseguir productos específicos.</small></span></label>
+            <label><input type="radio" name="flexibilidad" value="NO"><span><strong>No por ahora</strong><small>Solo quiero coincidencias exactas.</small></span></label>
+          </div>
+          <p class="field-error" id="flexibilidad-error" aria-live="polite"></p>
+        </fieldset>
+      </section>
+
+      <section class="wizard-step" data-step="3" aria-labelledby="step-3-title" hidden>
+        <div class="wizard-step__heading">
+          <p>Paso 3 de 4</p>
+          <h2 id="step-3-title">Define tu alcance</h2>
+          <span>Indica dónde puedes operar y qué montos resultan adecuados para tu negocio.</span>
+        </div>
+
+        <fieldset class="choice-fieldset" id="cobertura-tipo-group" aria-describedby="cobertura-error">
+          <legend>Cobertura <span aria-hidden="true">*</span></legend>
+          <div class="choice-cards">
+            <label><input type="radio" name="cobertura_tipo" value="NACIONAL" id="todas-regiones"><span><strong>Todo Chile</strong><small>Puedo despachar o prestar servicios a nivel nacional.</small></span></label>
+            <label><input type="radio" name="cobertura_tipo" value="REGIONAL"><span><strong>Regiones específicas</strong><small>Quiero seleccionar mi zona de cobertura.</small></span></label>
+          </div>
+          <p class="field-error" id="cobertura-error" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="regions-fieldset" id="regiones-fieldset" hidden>
+          <legend>Selecciona todas las regiones donde puedes operar</legend>
+          <div class="regions-grid">
+            <label><input type="checkbox" class="region" value="15"><span>Arica y Parinacota</span></label>
+            <label><input type="checkbox" class="region" value="1"><span>Tarapacá</span></label>
+            <label><input type="checkbox" class="region" value="2"><span>Antofagasta</span></label>
+            <label><input type="checkbox" class="region" value="3"><span>Atacama</span></label>
+            <label><input type="checkbox" class="region" value="4"><span>Coquimbo</span></label>
+            <label><input type="checkbox" class="region" value="5"><span>Valparaíso</span></label>
+            <label><input type="checkbox" class="region" value="13"><span>Metropolitana</span></label>
+            <label><input type="checkbox" class="region" value="6"><span>O'Higgins</span></label>
+            <label><input type="checkbox" class="region" value="7"><span>Maule</span></label>
+            <label><input type="checkbox" class="region" value="16"><span>Ñuble</span></label>
+            <label><input type="checkbox" class="region" value="8"><span>Biobío</span></label>
+            <label><input type="checkbox" class="region" value="9"><span>Araucanía</span></label>
+            <label><input type="checkbox" class="region" value="14"><span>Los Ríos</span></label>
+            <label><input type="checkbox" class="region" value="10"><span>Los Lagos</span></label>
+            <label><input type="checkbox" class="region" value="11"><span>Aysén</span></label>
+            <label><input type="checkbox" class="region" value="12"><span>Magallanes</span></label>
+          </div>
+          <p class="field-error" id="regiones-error" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="field-grid amount-fields">
+          <div class="field">
+            <label for="monto_min">Monto mínimo <span class="optional">Opcional</span></label>
+            <div class="money-input"><span>$</span><input type="number" id="monto_min" name="monto_min" min="0" step="1000" inputmode="numeric" placeholder="Sin mínimo" aria-describedby="monto_min-help monto_min-error"></div>
+            <small id="monto_min-help">Déjalo vacío si no quieres establecer un límite.</small>
+            <p class="field-error" id="monto_min-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="monto_max">Monto máximo <span class="optional">Opcional</span></label>
+            <div class="money-input"><span>$</span><input type="number" id="monto_max" name="monto_max" min="0" step="1000" inputmode="numeric" placeholder="Sin máximo" aria-describedby="monto_max-help monto_max-error"></div>
+            <small id="monto_max-help">Debe ser mayor o igual al monto mínimo.</small>
+            <p class="field-error" id="monto_max-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <fieldset class="choice-fieldset" id="sello-group" aria-describedby="sello-error">
+          <legend>¿Tu empresa cuenta con Sello Empresa Mujer? <span aria-hidden="true">*</span></legend>
+          <div class="choice-pills">
+            <label><input type="radio" name="Sello_Mujer" value="SI"><span>Sí</span></label>
+            <label><input type="radio" name="Sello_Mujer" value="NO"><span>No</span></label>
+            <label><input type="radio" name="Sello_Mujer" value="NO_SE"><span>No sé</span></label>
+          </div>
+          <p class="field-error" id="sello-error" aria-live="polite"></p>
+        </fieldset>
+      </section>
+
+      <section class="wizard-step" data-step="4" aria-labelledby="step-4-title" hidden>
+        <div class="wizard-step__heading">
+          <p>Paso 4 de 4</p>
+          <h2 id="step-4-title">Revisa y activa tu radar</h2>
+          <span>Confirma que la configuración represente correctamente a tu empresa.</span>
+        </div>
+
+        <div class="summary-grid" id="summary-grid" aria-live="polite"></div>
+
+        <div class="trial-reminder">
+          <div><strong>30</strong><span>DÍAS</span></div>
+          <p><strong>Prueba gratuita y sin compromiso.</strong><br>Durante este periodo FARO monitoreará oportunidades según la configuración de tu radar.</p>
+        </div>
+
+        <div class="terms-box">
+          <label><input type="checkbox" id="acepta_terminos" name="acepta_terminos"><span>Acepto los <a href="tyc.html" target="_blank" rel="noopener noreferrer">términos y condiciones del servicio</a> y entiendo que FARO es independiente de ChileCompra.</span></label>
+          <p class="field-error" id="terminos-error" aria-live="polite"></p>
+          <label><input type="checkbox" id="acepta_alertas" name="acepta_alertas"><span>Acepto recibir por correo las alertas de oportunidades detectadas por mi radar.</span></label>
+          <p class="field-error" id="alertas-error" aria-live="polite"></p>
+        </div>
+        <p class="activation-explanation"><strong>Tu radar quedará pendiente.</strong> Te enviaremos un enlace y solo comenzarán los 30 días cuando confirmes explícitamente tu correo.</p>
+      </section>
+
+      <div class="wizard-actions">
+        <button type="button" class="btn-wizard btn-wizard--back" id="prev-step" hidden>Anterior</button>
+        <p id="step-status" aria-live="polite">Paso 1 de 4</p>
+        <button type="button" class="btn-wizard btn-wizard--next" id="next-step">Continuar <span aria-hidden="true">→</span></button>
+        <button type="submit" class="btn-wizard btn-wizard--submit" id="submit-radar" hidden>Solicitar mi prueba gratuita</button>
+      </div>
+
+      <section class="simulation-success" id="simulation-success" hidden tabindex="-1">
+        <span class="simulation-success__icon" aria-hidden="true">✉</span>
+        <div><p>Simulación completada</p><h2>Solicitud pendiente de confirmación</h2><span>La ficha quedó solo en memoria. No se guardó información ni se envió un correo real; los 30 días todavía no han comenzado.</span></div>
+        <button type="button" id="restart-wizard">Revisar configuración</button>
+      </section>
     </form>
-  </section>
+  </main>
 
+  <footer class="wizard-footer"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p></footer>
   <script src="js/formulario.js"></script>
 </body>
-
 </html>
