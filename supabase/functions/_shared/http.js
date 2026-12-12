@@ -1,3 +1,4 @@
+import { permisoCorreo } from "./email.js";
 const DEFAULT_LOCAL_ORIGINS = ["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:8000", "http://localhost:8000"];
 
 export function corsHeaders(request) {
@@ -78,15 +79,10 @@ export function trustedClientAddress(request) {
 
 export async function verificarPiloto(request, correo, env) {
   if (env("SUPABASE_URL") !== "https://hgffemxgrfpmavwrijwf.supabase.co") return null;
-  const permitido = env("EMAIL_TEST_RECIPIENT")?.trim().toLowerCase();
-  if (!permitido || env("EMAIL_TEST_MODE") !== "true" || env("EMAIL_TRANSPORT") !== "resend" ||
-      !env("RESEND_API_KEY") || !env("EMAIL_FROM")) {
+  const permiso = await permisoCorreo(correo, env);
+  if (permiso === "configuracion") {
     return jsonResponse(request, 503, { ok: false, code: "EMAIL_NOT_READY" });
   }
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(permitido));
-  const huella = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
-  if (huella !== "a746f66b525d9f5180b2760834811a83ca17a11d7fc7a5c994b2e76decbbc78f" || correo !== permitido) {
-    return jsonResponse(request, 202, { ok: true, status: "PENDING" });
-  }
+  if (permiso !== "ok") return jsonResponse(request, 202, { ok: true, status: "PENDING" });
   return null;
 }

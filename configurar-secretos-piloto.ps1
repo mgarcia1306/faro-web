@@ -12,9 +12,9 @@ function Leer-Asignacion([string]$nombre) {
     return "$nombre=$valor"
 }
 $salida = @(
-    (Leer-Asignacion 'RESEND_API_KEY')
-    (Leer-Asignacion 'EMAIL_FROM')
-    'EMAIL_TRANSPORT=resend'
+    (Leer-Asignacion 'SMTP_USER')
+    (Leer-Asignacion 'SMTP_PASSWORD')
+    'FARO_ACTIVATION_TRANSPORT=smtp'
     'EMAIL_TEST_MODE=true'
     'EMAIL_TEST_RECIPIENT=faro.radar@gmail.com'
     'PUBLIC_SITE_URL=https://faro-testing.web.app'

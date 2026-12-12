@@ -1,6 +1,6 @@
 # Entorno local de registro FARO
 
-Esta implementación no contiene transporte de correo real. `EMAIL_TRANSPORT` debe permanecer en `simulation`; cualquier otro valor hace fallar el transporte de forma cerrada.
+Para desarrollo local usar `EMAIL_TRANSPORT=simulation`. El proyecto alojado aplica controles propios antes de registrar o reenviar.
 
 Flujo previsto para revisión local:
 
@@ -24,14 +24,20 @@ Antes de preparar un recordatorio se vuelven a comprobar cliente pendiente, toke
 
 ## Rebotes cuando exista transporte real
 
-Todavía no hay proveedor ni webhook de correo. Antes de habilitar un transporte real se deberá implementar un endpoint interno autenticado que valide la firma del proveedor, relacione su identificador con `faro_email_outbox.provider_id` y marque `bounce_known` en los tokens asociados. El evento debe ser idempotente, no aceptar datos desde el navegador y bloquear cualquier recordatorio posterior. Este trabajo queda pendiente y no se simula como verificado.
+El piloto carece de webhook de rebotes. Para automatizar el tratamiento de rebotes se deberá implementar un endpoint interno autenticado que valide la firma del proveedor, relacione su identificador con `faro_email_outbox.provider_id` y marque `bounce_known` en los tokens asociados. El evento debe ser idempotente, no aceptar datos desde el navegador y bloquear cualquier recordatorio posterior. Este trabajo queda pendiente y no se simula como verificado.
 
 ## Ensayo sin Docker
 
 Con PostgreSQL nativo en loopback, crea la base vacía faro_registro_ensayo. Ejecuta schema_local.sql dentro de esa base, luego la migración propuesta y las pruebas descritas en tests/database/README.md. La estructura de ensayo reproduce columnas, tipos, defaults y restricciones consultados en el catálogo de FARO el 1 de diciembre de 2026. Los clientes del ensayo se generan mediante las pruebas. Usa una instancia de desarrollo dedicada, ya que los roles de PostgreSQL pertenecen a la instancia.
 
-Una bienvenida rechazada permite reingresar el mismo RUT y correo y emitir otro código. Una solicitud inconclusa admite ese reintento después de 15 minutos. El reintento conserva la ficha. Un recordatorio rechazado expresamente vuelve a la cola tras 15 minutos, hasta tres intentos en total y solo mientras el token de origen cumpla sus condiciones. Un intento cuyo resultado sea incierto queda disponible para conciliación manual. En esta versión el transporte es simulado y el job se invoca manualmente.
+Una bienvenida rechazada permite reingresar el mismo RUT y correo y emitir otro código. Una solicitud inconclusa admite ese reintento después de 15 minutos. El reintento conserva la ficha. Un recordatorio rechazado expresamente vuelve a la cola tras 15 minutos, hasta tres intentos en total y solo mientras el token de origen cumpla sus condiciones. Un intento cuyo resultado sea incierto queda disponible para conciliación manual. En local se usa el transporte simulado.
 
 ## Destinatario del piloto
 
-En el piloto alojado, Resend entrega la activación exclusivamente a `faro.radar@gmail.com`. Configurar `EMAIL_TEST_MODE=true`, `EMAIL_TEST_RECIPIENT` con ese buzón y `EMAIL_FROM` con el remitente autorizado de Resend. La simulación descrita arriba corresponde al entorno local.
+En FARO alojado, registrar-cliente y solicitar-reenvio usan Gmail con TLS implícito por 465 y los secretos SMTP_USER y SMTP_PASSWORD. EMAIL_TEST_MODE debe ser true. La lista de dos huellas SHA-256 se comprueba antes de la RPC y antes de abrir el sobre. La dirección primaria es el remitente. Los alias no están autorizados.
+
+FARO_ACTIVATION_TRANSPORT toma el valor smtp por defecto en ese proyecto, incluso con el antiguo EMAIL_TRANSPORT=resend. Para revertir manualmente solo el buzón original, configurar FARO_ACTIVATION_TRANSPORT=resend con los secretos previos RESEND_API_KEY, EMAIL_FROM y EMAIL_TEST_RECIPIENT. No se intenta otro proveedor al fallar SMTP. No reenviar una operación incierta sin conciliar la bandeja de salida.
+
+Las RPC conservan los límites y emiten una sola reserva por solicitud elegible. Cada mensaje usa una huella de su clave de idempotencia como Message-ID. Una desconexión después de iniciar el contenido deja un resultado incierto. El código se suministra en el cuerpo HTML, nunca en la URL ni en los registros. La activación sigue siendo de un solo uso.
+
+Desde supabase/functions ejecutar `deno test --allow-env _tests/email_test.ts _tests/http_test.ts _tests/resend_test.ts`. Inyectar FARO_PILOTO_2 en el entorno local para incluir la segunda dirección sin publicarla en Git. Las pruebas usan conexiones simuladas.

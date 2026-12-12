@@ -1,4 +1,4 @@
-import { assertEquals, assert } from "jsr:@std/assert@1";
+import { deepStrictEqual as assertEquals, ok as assert } from "node:assert/strict";
 import { makeResendHandler } from "../_shared/resend-handler.js";
 const valid = {rut_empresa:"12.345.678-5",correo:" Demo@Example.test "};
 function fixture(outcome="CREATED", accepted: boolean|null=true) {

@@ -7,7 +7,7 @@ function assert(condition: unknown, message: string) {
 
 const message = {
   kind: "WELCOME",
-  to: "test@example.com",
+  to: "faro.radar@gmail.com",
   subject: "Prueba FARO",
   html: "<p>Correo de prueba</p>",
   idempotencyKey: "faro-test-001"
@@ -36,10 +36,11 @@ async function withConfig(
 
 const resendConfig = {
   EMAIL_TRANSPORT: "resend",
+  FARO_ACTIVATION_TRANSPORT:"resend",
   RESEND_API_KEY: "re_TEST_FAKE_KEY",
   EMAIL_FROM: "FARO <onboarding@resend.dev>",
   EMAIL_TEST_MODE: "true",
-  EMAIL_TEST_RECIPIENT: "test@example.com"
+  EMAIL_TEST_RECIPIENT: "faro.radar@gmail.com"
 };
 
 async function withMockFetch(
@@ -215,6 +216,69 @@ Deno.test("detecta respuesta JSON ilegible del proveedor", async () => {
         () => sendEmail(message),
         "email_delivery_uncertain"
       );
+    });
+  });
+});
+
+const smtpConfig = {
+  SUPABASE_URL:"https://hgffemxgrfpmavwrijwf.supabase.co",
+  EMAIL_TRANSPORT:"resend", SMTP_USER:message.to, SMTP_PASSWORD:"test",
+  EMAIL_TEST_MODE:"true"
+};
+
+function gmail(final = "250 OK", rechazo = false) {
+  const escrituras:string[]=[];
+  const respuestas = ["220 smtp", "250-hola","250 OK","235 OK","250 OK",
+      rechazo ? "550 NO":"250 OK","354 datos", final].filter(Boolean).join("\r\n")+"\r\n";
+  const connect = async (opts: {hostname:string,port:number}) => {
+    assert(opts.hostname==="smtp.gmail.com" && opts.port===465,"destino TLS inesperado");
+    return {
+      readable: new ReadableStream({start(c){
+        for(const s of [respuestas.slice(0,10),respuestas.slice(10)]) c.enqueue(new TextEncoder().encode(s));
+        c.close();
+      }}),
+      writable: new WritableStream({write(chunk){escrituras.push(new TextDecoder().decode(chunk));}}),
+      close(){}
+    };
+  };
+  return {connect,escrituras};
+}
+
+Deno.test("SMTP de alta y reenvío con un solo destinatario, UTF-8 y Message-ID estable",async()=>{
+  await withConfig(smtpConfig,async()=>{
+    for (const to of [message.to,Deno.env.get("FARO_PILOTO_2")].filter(Boolean)) {
+      const m = {...message,to,kind:to===message.to?"WELCOME":"RESEND",html:"<b>Activación Ñ</b>"};
+      const {connect,escrituras}=gmail();
+      const r=await sendEmail(m,connect);
+      assert(r.accepted && r.providerId?.endsWith("@gmail.com"),"no se registró la aceptación");
+      assert(escrituras.filter(l=>l.startsWith("RCPT")).join("")==="RCPT TO:<"+to+">\r\n","sobre incorrecto");
+      const data=escrituras.at(-1)!;
+      assert(data.includes("Message-ID: <"+r.providerId+">"),"id incorrecto");
+      assert(data.includes(btoa(String.fromCharCode(...new TextEncoder().encode(m.html)))),"HTML alterado");
+      assert(data.endsWith("\r\n.\r\n"),"DATA sin terminar");
+    }
+  });
+});
+
+Deno.test("SMTP rechaza alias, cabeceras inyectadas y terceros antes de conectar",async()=>{
+  await withConfig(smtpConfig,async()=>{
+    const mock=gmail();
+    for (const to of ["faro.radar+1@gmail.com","otro@example.test",message.to+"\r\nBcc: x@y.cl"]) {
+      await expectError(()=>sendEmail({...message,to},mock.connect),"email_test_recipient_not_allowed");
+    }
+    assert(mock.escrituras.length===0,"SMTP no permitido");
+  });
+});
+
+Deno.test("SMTP no recurre a Resend ante rechazo o pérdida de confirmación",async()=>{
+  await withConfig(smtpConfig,async()=>{
+    let intentos=0;
+    await withMockFetch(async()=>{intentos++;return Response.json({});},async()=>{
+      assert((await sendEmail(message,gmail("250 OK",true).connect)).accepted===false,"rechazo de RCPT");
+      assert((await sendEmail(message,gmail("550 NO").connect)).accepted===false,"rechazo de DATA");
+      const mock=gmail("");
+      await expectError(()=>sendEmail(message,mock.connect),"email_delivery_uncertain");
+      assert(intentos===0 && mock.escrituras.filter(x=>x==="DATA\r\n").length===1,"reintento indebido");
     });
   });
 });
