@@ -18,6 +18,8 @@ $files = @(
     "img/logo.png",
     "img/hero_bg.png",
     "js/formulario.js",
+    "js/sugerencias.js",
+    "data/rubros_faro.json",
     "js/activacion.js",
     "js/reenvio.js"
 )
