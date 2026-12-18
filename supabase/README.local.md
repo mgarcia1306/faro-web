@@ -41,3 +41,28 @@ FARO_ACTIVATION_TRANSPORT toma el valor smtp por defecto en ese proyecto, inclus
 Las RPC conservan los límites y emiten una sola reserva por solicitud elegible. Cada mensaje usa una huella de su clave de idempotencia como Message-ID. Una desconexión después de iniciar el contenido deja un resultado incierto. El código se suministra en el cuerpo HTML, nunca en la URL ni en los registros. La activación sigue siendo de un solo uso.
 
 Desde supabase/functions ejecutar `deno test --allow-env _tests/email_test.ts _tests/http_test.ts _tests/resend_test.ts`. Inyectar FARO_PILOTO_2 en el entorno local para incluir la segunda dirección sin publicarla en Git. Las pruebas usan conexiones simuladas.
+
+## Selector de rubros v4 (candidato de desarrollo, 18-12-2026)
+
+Se reutiliza `data/rubros_faro.json` (seis áreas, 39 rubros); IDs, nombres y
+códigos UNSPSC de v3 se conservan. El formulario carga únicamente este mapa.
+Puede seleccionar rubros de distintas áreas, quitar selecciones o ingresar
+un texto manual. Solo una equivalencia completa, normalizada y única
+permite sugerir un rubro, que requiere confirmación. Una señal de búsqueda
+no es una equivalencia de interfaz. Si falla la carga, permanece el ingreso manual.
+
+Sin migración: `rubros_macro` es el arreglo de texto existente, máximo 20 valores
+de 120 caracteres. Se guardan los textos originales primero (normalización de
+espacios y deduplicación sin distinguir mayúsculas) más los nombres canónicos
+confirmados, sin incorporar campos administrativos. La asociación individual
+original→canónico no se persiste como metadato; requeriría otro contrato.
+La lista de destinatarios, las funciones de registro y su transporte no se modifican.
+
+Pruebas: `node --test tests/sugerencias.test.js` (incluye validador real).
+Abrir `tests/registration-flow.test.html` en un servidor local para el flujo
+simulado. Para probar el formulario completo sin conexión a producción:
+`python tests/rubros-browser.test.py` con Playwright y Chromium instalados
+(`CHROMIUM_PATH` opcional). El ensayo automatizado usa loopback, bloquea toda
+solicitud externa y no envía mensajes. Ejecutar antes de Firebase Hosting:
+la disponibilidad de Chromium y la batería Deno siguen siendo requisitos de
+validación del despliegue. No desplegar ni fusionar este candidato automáticamente.

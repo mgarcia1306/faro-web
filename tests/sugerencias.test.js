@@ -27,3 +27,60 @@ test('sin límite comercial de selecciones',()=>{let a=[];for(let i=0;i<100;i++)
 test('rubros no alteran selecciones',()=>{const a=f.agregarSeleccion([],motor.obtenerProducto('10101501'));motor.sugerirPorRubros(['ferreteria']);assert.equal(a[0].codigo,'10101501');});
 test('rechaza entradas inválidas',()=>{assert.throws(()=>f.crearProductoLibre('   '));assert.throws(()=>motor.buscarProductos('gatos',{limite:0}));assert.throws(()=>motor.sugerirPorRubros(['inexistente']));});
 test('carga única, recuperación tras error',async()=>{await assert.rejects(f.cargarCatalogo({fetcher:async()=>({ok:false})}));let llamadas=0;const fetcher=async url=>{llamadas++;return {ok:true,json:async()=>url.endsWith('rubros_faro.json')?mapa:catalogo};};const a=f.cargarCatalogo({fetcher}),b=f.cargarCatalogo({fetcher});assert.equal(a,b);assert.equal((await a).total,18881);assert.equal(llamadas,2);});
+
+test('selector jerárquico conserva grupos, ids y 39 rubros',()=>{
+  const ix=f.indexarRubros(mapa);
+  assert.equal(ix.grupos.length,6);
+  assert.equal(ix.grupos.flatMap(g=>g.rubros).length,39);
+  assert.equal(ix.obtener('gasfiteria').nombre,'Gasfitería');
+});
+test('equivalencia exacta, normalizada y confirmable; no sugiere una señal amplia',()=>{
+  const ix=f.indexarRubros(mapa);
+  assert.equal(ix.sugerir('  ARTÍCULOS hospitalarios ').id,'insumos-medicos');
+  assert.equal(ix.sugerir('primeros auxilios'),null);
+  assert.equal(ix.sugerir('materiales'),null);
+});
+test('selección desde distintas áreas, duplicados y eliminación',()=>{
+  const ix=f.indexarRubros(mapa);
+  let a=f.agregarRubro([],ix.obtener('ferreteria'));
+  a=f.agregarRubro(a,ix.obtener('insumos-medicos'));
+  a=f.agregarRubro(a,ix.obtener('ferreteria'));
+  assert.deepEqual(f.rubrosPayload(a),['Ferretería','Insumos médicos']);
+  assert.deepEqual(f.rubrosPayload(f.quitarRubro(a,0)),['Insumos médicos']);
+});
+test('confirmación conserva original junto al rubro canónico',()=>{
+  const ix=f.indexarRubros(mapa);
+  let a=f.agregarRubro([],ix.sugerir('Artículos hospitalarios'),'Artículos hospitalarios');
+  assert.deepEqual(f.rubrosPayload(a),['Artículos hospitalarios','Insumos médicos']);
+  a=f.agregarRubro(a,null,'Servicio especializado de calibración, nivel 2');
+  assert.ok(f.rubrosPayload(a).includes('Servicio especializado de calibración, nivel 2'));
+});
+test('rechazo/no equivalencia no agrega nombre canónico',()=>{
+  const a=f.agregarRubro([],null,'Artículos hospitalarios');
+  assert.deepEqual(f.rubrosPayload(a),['Artículos hospitalarios']);
+});
+test('equivalencias ambiguas no sugieren rubro',()=>{
+  const m={grupos:[{id:'a',nombre:'A',rubros:[{id:'x',nombre:'X',equivalencias:['equivalente']},{id:'y',nombre:'Y',equivalencias:['equivalente']}]}]};
+  assert.equal(f.indexarRubros(m).sugerir('equivalente'),null);
+});
+test('respeta el contrato de rubros_macro y no trunca',()=>{
+  assert.throws(()=>f.agregarRubro([],null,'x'.repeat(121)));
+  assert.throws(()=>f.rubrosPayload(Array.from({length:21},(_,i)=>({nombre:'Rubro '+i}))));
+  const a=f.agregarRubro([{id:'ferreteria',nombre:'Ferretería'}],{id:'ferreteria',nombre:'Ferretería'},'FERRETERÍA');
+  assert.deepEqual(f.rubrosPayload(a),['FERRETERÍA']);
+});
+test('selector y validador real mantienen el contrato de registro',async()=>{
+  const {validateAndNormalizeRegistration}=await import('../supabase/functions/_shared/core.js');
+  const ix=f.indexarRubros(mapa);
+  let a=f.agregarRubro([],ix.sugerir('Artículos hospitalarios'),'Artículos hospitalarios');
+  a=f.agregarRubro(a,null,'Oficio singular XYZ');
+  const result=validateAndNormalizeRegistration({
+    nombre_empresa:'Empresa simulada',rut_empresa:'76.123.456-0',contacto:'Contacto ficticio',
+    correo:'prueba@example.test',whatsapp:null,region_empresa:14,experiencia:'NUNCA',inscrito:'SI',
+    cobertura_tipo:'NACIONAL',cobertura:[], rubros_macro:f.rubrosPayload(a),
+    productos_estrella:['jeringas'],exclusiones:[],monto_min:null,monto_max:null,
+    sello_mujer:null,flexibilidad_comercial:'NO',acepta_terminos:true,acepta_alertas:true
+  });
+  assert.equal(result.ok,true,JSON.stringify(result));
+  assert.deepEqual(result.value.rubros_macro,['Artículos hospitalarios','Oficio singular XYZ','Insumos médicos']);
+});

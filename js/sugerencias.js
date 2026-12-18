@@ -85,6 +85,51 @@
   function eliminarSeleccion(selecciones, producto) {
     return selecciones.filter(p => producto.codigo ? codigo(p.codigo) !== codigo(producto.codigo) : p.codigo || normalizarTexto(p.nombre) !== normalizarTexto(producto.nombre));
   }
+  // Selector de rubros: las equivalencias son exactas y sólo se aplican tras confirmación.
+  // Las señales de búsqueda NO son equivalencias para el registro.
+  function indexarRubros(mapa) {
+    if (!Array.isArray(mapa?.grupos) || !mapa.grupos.length) throw new Error('Catálogo de rubros inválido');
+    const rubros = new Map(), aliases = new Map(), idsGrupo = new Set();
+    for (const grupo of mapa.grupos) {
+      if (!grupo.id || !grupo.nombre || idsGrupo.has(grupo.id) || !Array.isArray(grupo.rubros)) throw new Error('Grupo inválido');
+      idsGrupo.add(grupo.id);
+      for (const r of grupo.rubros) {
+        if (!r.id || !normalizarTexto(r.nombre) || rubros.has(r.id)) throw new Error('Rubro inválido');
+        rubros.set(r.id,r);
+        for (const a of [r.nombre,r.id,...(r.equivalencias ?? [])]) {
+          const key=normalizarTexto(a);
+          if (!key) continue;
+          if (!aliases.has(key)) aliases.set(key,new Set());
+          aliases.get(key).add(r.id);
+        }
+      }
+    }
+    return Object.freeze({grupos:mapa.grupos, obtener:id=>rubros.get(id)??null,
+      sugerir:texto=>{const ids=aliases.get(normalizarTexto(texto));return ids?.size===1?rubros.get([...ids][0]):null}});
+  }
+  const limpiarRubro = v => String(v ?? '').trim().replace(/\s+/g,' ');
+  function rubrosPayload(selecciones) {
+    // Conserva la declaración y, si fue confirmada, el nombre canónico.
+    // Contrato existente de public.clientes: text[]; no admite metadatos por elemento.
+    const values=[], seen=new Set();
+    for (const value of [...selecciones.map(item=>item.original),...selecciones.map(item=>item.nombre)]) {
+      const t=limpiarRubro(value), key=t.toLocaleLowerCase('es-CL');
+      if (t&&!seen.has(key)){seen.add(key);values.push(t);}
+    }
+    if(values.length>20 || values.some(v=>v.length>120))throw new Error('Selecciona hasta 20 valores de rubro (incluidas las declaraciones originales).');
+    return values;
+  }
+  function agregarRubro(selecciones, rubro, original=null) {
+    const texto=limpiarRubro(original);
+    if ((!rubro && !normalizarTexto(texto)) || texto.length>120) throw new Error('Ingresa un rubro de hasta 120 caracteres.');
+    const item={id:rubro?.id??null,nombre:rubro?.nombre??texto,original:texto||null};
+    // No perder declaraciones distintas aunque hayan confirmado el mismo rubro.
+    const iguales=(a,b)=>limpiarRubro(a).toLocaleLowerCase('es-CL')===limpiarRubro(b).toLocaleLowerCase('es-CL');
+    const next=selecciones.some(x=>x.id===item.id&&iguales(x.original,item.original)&&iguales(x.nombre,item.nombre))?selecciones:[...selecciones,item];
+    rubrosPayload(next);
+    return next;
+  }
+  function quitarRubro(selecciones, indice){return selecciones.filter((_,i)=>i!==indice);}
   let carga;
   function cargarCatalogo({ base = 'data/', fetcher = globalThis.fetch } = {}) {
     if (!carga) carga = (async () => {
@@ -94,7 +139,7 @@
     })().catch(error => { carga = undefined; throw error; });
     return carga;
   }
-  const api = Object.freeze({ normalizarTexto, indexarCatalogo, cargarCatalogo, crearProductoLibre, agregarSeleccion, eliminarSeleccion });
+  const api = Object.freeze({ normalizarTexto, indexarCatalogo, indexarRubros, agregarRubro, quitarRubro, rubrosPayload, cargarCatalogo, crearProductoLibre, agregarSeleccion, eliminarSeleccion });
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FaroSugerencias = api;
 })(globalThis);

@@ -28,6 +28,88 @@
   };
   const listValues = (selector) => [...form.querySelectorAll(selector)].map((input) => input.value.trim()).filter(Boolean);
 
+  const rubroApi = window.FaroSugerencias;
+  const rubroArea = document.getElementById("rubros");
+  const rubroOpciones = document.getElementById("rubros-opciones");
+  const rubroLista = document.getElementById("rubros-seleccionados");
+  const rubroManual = document.getElementById("rubro-manual");
+  const rubroPanel = document.getElementById("rubro-manual-panel");
+  const rubroSugerencia = document.getElementById("rubro-sugerencia");
+  const rubroConfirmar = document.getElementById("rubro-confirmar");
+  let rubrosElegidos = [], rubroCatalogo = null, sugerido = null;
+  function renderRubros() {
+    rubroOpciones.replaceChildren();
+    const grupo = rubroCatalogo?.grupos.find(g => g.id === rubroArea.value);
+    for (const r of grupo?.rubros ?? []) {
+      const label = document.createElement("label"), check = document.createElement("input");
+      check.type = "checkbox";
+      check.value = r.id;
+      check.checked = rubrosElegidos.some(item => item.id === r.id);
+      check.addEventListener("change", () => {
+        if (check.checked) agregarSeleccionRubro(r);
+        else {rubrosElegidos=rubrosElegidos.filter(item=>item.id!==r.id); renderRubros(); }
+        [...rubroOpciones.querySelectorAll("input")].find(input=>input.value===r.id)?.focus();
+      });
+      label.append(check, document.createTextNode(r.nombre));
+      rubroOpciones.append(label);
+    }
+    rubroLista.replaceChildren();
+    if (!rubrosElegidos.length) {
+      const li=document.createElement("li");li.textContent="Sin rubros seleccionados";rubroLista.append(li);
+    }
+    rubrosElegidos.forEach((item,i) => {
+      const li = document.createElement("li"), texto=document.createElement("span");
+      texto.textContent = item.original && item.original!==item.nombre ? item.original+" → "+item.nombre : item.nombre;
+      const quitar=document.createElement("button");quitar.type="button";quitar.textContent="×";quitar.setAttribute("aria-label","Quitar "+texto.textContent);
+      quitar.addEventListener("click",()=>{rubrosElegidos=rubroApi.quitarRubro(rubrosElegidos,i); renderRubros();rubroArea.focus();});
+      li.append(texto,quitar);rubroLista.append(li);
+    });
+  }
+  function agregarSeleccionRubro(r, original=null) {
+    try {
+      rubrosElegidos=rubroApi.agregarRubro(rubrosElegidos,r,original);
+      clearError(rubroArea,"rubros-error");
+      renderRubros();
+      return true;
+    } catch(error) {setError(rubroArea,"rubros-error",error.message);renderRubros();return false;}
+  }
+  function limpiarSugerencia() {sugerido=null;rubroSugerencia.hidden=true;rubroConfirmar.hidden=true;}
+  function abrirManual() {rubroPanel.hidden=false;rubroManual.focus();}
+  function finalizarManual(r) {
+    if(agregarSeleccionRubro(r,rubroManual.value)) {
+      rubroManual.value="";limpiarSugerencia();rubroPanel.hidden=true;
+      document.getElementById("rubro-otro").focus();
+    }
+  }
+  rubroArea.addEventListener("change",renderRubros);
+  document.getElementById("rubro-otro").addEventListener("click",abrirManual);
+  document.getElementById("rubro-cancelar").addEventListener("click",()=>{
+    rubroManual.value="";limpiarSugerencia();rubroPanel.hidden=true;
+    clearError(rubroArea,"rubros-error");document.getElementById("rubro-otro").focus();
+  });
+  rubroManual.addEventListener("input",limpiarSugerencia);
+  rubroManual.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();document.getElementById("rubro-sugerir").click();}});
+  document.getElementById("rubro-sugerir").addEventListener("click",()=>{
+    if(!rubroApi.normalizarTexto(rubroManual.value)){setError(rubroArea,"rubros-error","Escribe un rubro válido.");return;}
+    sugerido=rubroCatalogo?.sugerir(rubroManual.value)??null;
+    document.getElementById("rubro-mensaje").textContent=sugerido?"¿Te refieres a "+sugerido.nombre+"?":"No encontramos una equivalencia confiable. Puedes conservar tu rubro.";
+    rubroConfirmar.hidden=!sugerido;rubroSugerencia.hidden=false;
+  });
+  rubroConfirmar.addEventListener("click",()=>{if(sugerido)finalizarManual(sugerido);});
+  document.getElementById("rubro-conservar").addEventListener("click",()=>finalizarManual(null));
+  // Carga únicamente el catálogo pequeño. Si no está disponible, queda la entrada manual.
+  fetch("data/rubros_faro.json").then(r=>{if(!r.ok)throw Error("Catálogo no disponible");return r.json();})
+    .then(mapa=>{
+      rubroCatalogo=rubroApi.indexarRubros(mapa);
+      rubroArea.replaceChildren(new Option("Selecciona un área",""));
+      for(const g of rubroCatalogo.grupos)rubroArea.add(new Option(g.nombre,g.id));
+      renderRubros();
+    }).catch(()=>{
+      rubroArea.replaceChildren(new Option("Catálogo no disponible",""));
+      document.getElementById("rubros-carga").textContent="Puedes ingresar tus rubros manualmente.";
+    });
+  renderRubros();
+
   function normalizeTextArray(values, splitItems = false) {
     const expandedValues = splitItems
       ? values.flatMap((value) => value.split(/[,;\n]/))
@@ -174,7 +256,11 @@
 
   function validateStepTwo() {
     clearStepErrors(2);
-    let valid = requireField("rubros", "al menos un rubro comercial");
+    let valid = true;
+    if (!rubrosElegidos.length || rubroManual.value.trim()) {
+      setError(rubroArea,"rubros-error",rubroManual.value.trim()?"Confirma o conserva el rubro escrito antes de continuar.":"Selecciona o agrega al menos un rubro comercial.");
+      valid=false;
+    }
     const products = listValues("input[name='productos[]']");
     const firstProduct = form.querySelector("input[name='productos[]']");
     if (!products.length) {
@@ -358,7 +444,7 @@
       ["Experiencia", displayLabel(getValue("experiencia"), experienceLabels)], ["Registro de Proveedores", displayLabel(getValue("inscrito"), providerLabels)]
     ]);
     addSummaryCard("Tu oferta", 2, [
-      ["Rubros", getValue("rubros")], ["Productos o servicios", listValues("input[name='productos[]']").join(", ")],
+      ["Rubros", rubrosElegidos.map(item=>item.original && item.original!==item.nombre?item.original+" → "+item.nombre:item.nombre).join(", ")], ["Productos o servicios", listValues("input[name='productos[]']").join(", ")],
       ["Exclusiones", listValues("input[name='exclusiones[]']").join(", ") || "Sin exclusiones"], ["Flexibilidad", displayLabel(getCheckedValue("flexibilidad"), flexibilityLabels)]
     ]);
     addSummaryCard("Tu alcance", 3, [
@@ -378,7 +464,7 @@
       region_empresa: nullableInteger(getValue("region")),
       experiencia: getValue("experiencia"),
       inscrito: getValue("inscrito"),
-      rubros_macro: normalizeTextArray([getValue("rubros")], true),
+      rubros_macro: rubroApi.rubrosPayload(rubrosElegidos),
       productos_estrella: normalizeTextArray(listValues("input[name='productos[]']")),
       exclusiones: normalizeTextArray(listValues("input[name='exclusiones[]']")),
       flexibilidad_comercial: getCheckedValue("flexibilidad"),

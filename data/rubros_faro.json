@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "estado": "base_piloto_g4_2",
+  "version": 4,
+  "estado": "candidato_desarrollo",
   "catalogo": {
     "archivo": "Listado_rubros_ONU.json",
     "sha256": "3cc36aff59cadd47844073ef0ccf9fa5940232533fbb1d2f22df6634305b9a22",
@@ -70,7 +70,16 @@
             "31211800",
             "31211900"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "artículos de ferretería",
+            "insumos de ferretería"
+          ],
+          "senales_busqueda": [
+            "materiales de ferretería",
+            "pernería y fijaciones",
+            "artículos ferreteros"
+          ]
         },
         {
           "id": "construccion",
@@ -176,7 +185,14 @@
             "72131600",
             "72131700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "insumos de construcción"
+          ],
+          "senales_busqueda": [
+            "materiales de obra",
+            "obras civiles"
+          ]
         },
         {
           "id": "gasfiteria",
@@ -208,7 +224,16 @@
             "40142500",
             "40142600"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "fontanería",
+            "plomería"
+          ],
+          "senales_busqueda": [
+            "instalaciones sanitarias",
+            "redes de agua potable",
+            "materiales de gasfitería"
+          ]
         },
         {
           "id": "electricidad",
@@ -244,7 +269,16 @@
             "39121600",
             "39121700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "materiales eléctricos",
+            "insumos eléctricos"
+          ],
+          "senales_busqueda": [
+            "instalaciones eléctricas",
+            "tableros eléctricos",
+            "artículos eléctricos"
+          ]
         },
         {
           "id": "maquinaria",
@@ -358,7 +392,16 @@
             "40151600",
             "40151700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "maquinaria industrial",
+            "equipos industriales"
+          ],
+          "senales_busqueda": [
+            "maquinaria pesada",
+            "equipos de maquinaria",
+            "repuestos de maquinaria"
+          ]
         },
         {
           "id": "herramientas",
@@ -387,7 +430,16 @@
             "31191500",
             "31191600"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "herramientas manuales",
+            "herramientas eléctricas"
+          ],
+          "senales_busqueda": [
+            "herramientas de trabajo",
+            "herramientas de corte",
+            "herramientas y accesorios"
+          ]
         },
         {
           "id": "mineria",
@@ -429,7 +481,16 @@
             "71122800",
             "71122900"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "insumos mineros",
+            "suministros para minería"
+          ],
+          "senales_busqueda": [
+            "equipamiento minero",
+            "faenas mineras",
+            "equipos de minería"
+          ]
         },
         {
           "id": "mantencion-y-reparacion",
@@ -457,7 +518,15 @@
             "78180200",
             "78180300"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "mantenimiento y reparación",
+            "servicios de mantención"
+          ],
+          "senales_busqueda": [
+            "mantención correctiva",
+            "servicio de reparación"
+          ]
         }
       ]
     },
@@ -515,7 +584,17 @@
             "90101700",
             "90101800"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "productos alimenticios",
+            "alimentos",
+            "abarrotes"
+          ],
+          "senales_busqueda": [
+            "suministro de alimentos",
+            "insumos alimentarios",
+            "productos comestibles"
+          ]
         },
         {
           "id": "aseo-y-limpieza",
@@ -540,7 +619,18 @@
             "76111700",
             "76111800"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "artículos de aseo",
+            "insumos de aseo",
+            "productos de limpieza"
+          ],
+          "senales_busqueda": [
+            "útiles de aseo",
+            "artículos de limpieza",
+            "insumos de limpieza",
+            "productos de higiene"
+          ]
         },
         {
           "id": "articulos-de-oficina",
@@ -582,7 +672,18 @@
             "44122000",
             "44122100"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "materiales de oficina",
+            "insumos de oficina",
+            "artículos de escritorio"
+          ],
+          "senales_busqueda": [
+            "materiales de escritorio",
+            "útiles de oficina",
+            "suministros de oficina",
+            "papelería de oficina"
+          ]
         },
         {
           "id": "mobiliario",
@@ -612,7 +713,16 @@
             "56121900",
             "56122000"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "muebles",
+            "mobiliario de oficina"
+          ],
+          "senales_busqueda": [
+            "muebles de oficina",
+            "mobiliario escolar",
+            "muebles y enseres"
+          ]
         },
         {
           "id": "textiles-y-vestuario",
@@ -664,7 +774,18 @@
             "53141500",
             "53141600"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "ropa y textiles",
+            "vestuario",
+            "indumentaria"
+          ],
+          "senales_busqueda": [
+            "ropa de trabajo",
+            "vestuario institucional",
+            "ropa corporativa",
+            "uniformes de trabajo"
+          ]
         },
         {
           "id": "electrodomesticos",
@@ -675,7 +796,16 @@
             "52141700",
             "52141800"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "aparatos electrodomésticos",
+            "artefactos domésticos"
+          ],
+          "senales_busqueda": [
+            "equipos de línea blanca",
+            "electrodomésticos de cocina",
+            "artefactos electrodomésticos"
+          ]
         },
         {
           "id": "envases-y-embalajes",
@@ -703,7 +833,16 @@
             "24141600",
             "24141700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "envases y empaques",
+            "materiales de embalaje"
+          ],
+          "senales_busqueda": [
+            "insumos de embalaje",
+            "cajas de cartón",
+            "materiales de empaque"
+          ]
         },
         {
           "id": "seguridad",
@@ -730,7 +869,17 @@
             "92121600",
             "92121700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "equipamiento de seguridad",
+            "artículos de seguridad"
+          ],
+          "senales_busqueda": [
+            "elementos de protección personal",
+            "equipos de protección personal",
+            "insumos de seguridad",
+            "seguridad industrial"
+          ]
         }
       ]
     },
@@ -782,7 +931,18 @@
             "81112100",
             "81112200"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "computación",
+            "equipamiento informático",
+            "hardware informático"
+          ],
+          "senales_busqueda": [
+            "insumos computacionales",
+            "equipos computacionales",
+            "equipamiento computacional",
+            "accesorios computacionales"
+          ]
         },
         {
           "id": "telecomunicaciones",
@@ -813,7 +973,17 @@
             "83112500",
             "83112600"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "servicios de telecomunicaciones",
+            "equipos de telecomunicaciones"
+          ],
+          "senales_busqueda": [
+            "telefonía móvil",
+            "enlaces de datos",
+            "equipos de radiocomunicación",
+            "conectividad satelital"
+          ]
         },
         {
           "id": "electronica",
@@ -839,7 +1009,16 @@
             "43202100",
             "43202200"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "componentes electrónicos",
+            "insumos electrónicos"
+          ],
+          "senales_busqueda": [
+            "materiales electrónicos",
+            "equipos electrónicos",
+            "componentes de electrónica"
+          ]
         },
         {
           "id": "software",
@@ -862,7 +1041,16 @@
             "43233400",
             "43233500"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "licencias de software",
+            "programas informáticos"
+          ],
+          "senales_busqueda": [
+            "suscripción de software",
+            "licenciamiento de software",
+            "licencias informáticas"
+          ]
         },
         {
           "id": "equipamiento-audiovisual",
@@ -884,7 +1072,17 @@
             "52161500",
             "52161600"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "equipos audiovisuales",
+            "material audiovisual"
+          ],
+          "senales_busqueda": [
+            "equipamiento de audio",
+            "equipos de sonido",
+            "equipamiento de video",
+            "equipamiento de iluminación escénica"
+          ]
         }
       ]
     },
@@ -943,7 +1141,16 @@
             "84111700",
             "84111800"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "consultoría profesional",
+            "asesorías profesionales"
+          ],
+          "senales_busqueda": [
+            "servicio de consultoría",
+            "servicios de asesoría",
+            "estudio técnico especializado"
+          ]
         },
         {
           "id": "publicidad-e-impresion",
@@ -973,7 +1180,16 @@
             "82141500",
             "82141600"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "impresión y publicidad",
+            "servicios gráficos"
+          ],
+          "senales_busqueda": [
+            "material de difusión",
+            "impresión gráfica",
+            "folletería publicitaria"
+          ]
         },
         {
           "id": "transporte-y-logistica",
@@ -1014,7 +1230,17 @@
             "78180200",
             "78180300"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "transporte de carga",
+            "servicios logísticos"
+          ],
+          "senales_busqueda": [
+            "servicio de transporte",
+            "servicio de traslado",
+            "transporte de pasajeros",
+            "servicio de bodegaje"
+          ]
         },
         {
           "id": "capacitacion",
@@ -1041,7 +1267,14 @@
             "86141600",
             "86141700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "formación profesional"
+          ],
+          "senales_busqueda": [
+            "curso de capacitación",
+            "jornada de capacitación"
+          ]
         },
         {
           "id": "turismo-y-alojamiento",
@@ -1055,7 +1288,16 @@
             "90121600",
             "90121700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "servicios de alojamiento",
+            "servicios turísticos"
+          ],
+          "senales_busqueda": [
+            "servicio de hospedaje",
+            "alojamiento hotelero",
+            "servicio de turismo"
+          ]
         },
         {
           "id": "servicios-financieros",
@@ -1082,7 +1324,16 @@
             "84141600",
             "84141700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "servicios de seguros",
+            "servicios bancarios"
+          ],
+          "senales_busqueda": [
+            "póliza de seguro",
+            "contratación de seguros",
+            "servicio financiero"
+          ]
         },
         {
           "id": "servicios-ambientales",
@@ -1112,7 +1363,17 @@
             "77131600",
             "77131700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "gestión ambiental",
+            "servicios de gestión ambiental"
+          ],
+          "senales_busqueda": [
+            "gestión de residuos",
+            "retiro de residuos",
+            "monitoreo ambiental",
+            "estudio ambiental"
+          ]
         },
         {
           "id": "eventos",
@@ -1139,7 +1400,16 @@
             "90152000",
             "90152100"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "producción de eventos",
+            "servicios de eventos"
+          ],
+          "senales_busqueda": [
+            "servicio de producción de eventos",
+            "evento institucional",
+            "montaje de evento"
+          ]
         }
       ]
     },
@@ -1365,7 +1635,28 @@
             "42312400",
             "42312500"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "insumos clínicos",
+            "insumos hospitalarios",
+            "artículos hospitalarios",
+            "material médico",
+            "insumos de enfermería"
+          ],
+          "senales_busqueda": [
+            "insumos quirúrgicos",
+            "materiales y útiles quirúrgicos",
+            "insumos para curaciones",
+            "curación",
+            "curaciones",
+            "primeros auxilios",
+            "botiquín",
+            "botiquines",
+            "insumos pabellón",
+            "insumos de pabellón",
+            "material clínico",
+            "material sanitario"
+          ]
         },
         {
           "id": "medicamentos",
@@ -1469,7 +1760,16 @@
             "51241200",
             "51241300"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "fármacos",
+            "productos farmacéuticos"
+          ],
+          "senales_busqueda": [
+            "suministro de fármacos",
+            "adquisición de medicamentos",
+            "productos de farmacia"
+          ]
         },
         {
           "id": "laboratorios",
@@ -1579,7 +1879,15 @@
             "85131500",
             "85131700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "material de laboratorio"
+          ],
+          "senales_busqueda": [
+            "reactivos de laboratorio",
+            "equipamiento de laboratorio",
+            "material para laboratorio"
+          ]
         },
         {
           "id": "material-educativo",
@@ -1657,7 +1965,16 @@
             "60111300",
             "60111400"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "material didáctico",
+            "material pedagógico"
+          ],
+          "senales_busqueda": [
+            "recursos didácticos",
+            "materiales pedagógicos",
+            "material escolar"
+          ]
         },
         {
           "id": "deportes-y-recreacion",
@@ -1693,7 +2010,16 @@
             "90141600",
             "90141700"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "artículos deportivos",
+            "equipamiento deportivo"
+          ],
+          "senales_busqueda": [
+            "implementos deportivos",
+            "material deportivo",
+            "equipamiento recreativo"
+          ]
         }
       ]
     },
@@ -1741,7 +2067,16 @@
             "70141900",
             "70142000"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "insumos agrícolas",
+            "suministros agrícolas"
+          ],
+          "senales_busqueda": [
+            "materiales agrícolas",
+            "equipos agrícolas",
+            "insumos para cultivo"
+          ]
         },
         {
           "id": "animales-de-granja",
@@ -1767,6 +2102,16 @@
             "10101511",
             "10101512",
             "10101516"
+          ],
+          "equivalencias": [
+            "ganadería",
+            "animales de producción"
+          ],
+          "senales_busqueda": [
+            "ganado bovino",
+            "ganado ovino",
+            "aves de corral",
+            "insumos pecuarios"
           ]
         },
         {
@@ -1783,7 +2128,16 @@
             "51251000",
             "70122000"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "insumos veterinarios",
+            "servicios veterinarios"
+          ],
+          "senales_busqueda": [
+            "material veterinario",
+            "equipamiento veterinario",
+            "atención veterinaria"
+          ]
         },
         {
           "id": "pesca-y-acuicultura",
@@ -1799,7 +2153,16 @@
             "70101800",
             "70101900"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "insumos acuícolas",
+            "equipamiento pesquero"
+          ],
+          "senales_busqueda": [
+            "insumos de pesca",
+            "equipos de acuicultura",
+            "equipos de pesca"
+          ]
         },
         {
           "id": "silvicultura",
@@ -1839,7 +2202,16 @@
             "70151800",
             "70151900"
           ],
-          "productos_onu": []
+          "productos_onu": [],
+          "equivalencias": [
+            "insumos forestales",
+            "servicios forestales"
+          ],
+          "senales_busqueda": [
+            "equipamiento forestal",
+            "manejo forestal",
+            "reforestación de terrenos"
+          ]
         }
       ]
     }

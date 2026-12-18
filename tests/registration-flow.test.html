@@ -28,6 +28,7 @@ class Simulation {
 
 const cases=[]; async function test(name,fn){try{await fn();cases.push(`PASS ${name}`)}catch(error){cases.push(`FAIL ${name}: ${error.message}`)}} function assert(value,message="assertion"){if(!value)throw new Error(message)}
 await test("registro válido y normalización",()=>{const r=validateAndNormalizeRegistration(base);assert(r.ok);assert(r.value.rut_empresa==="76123456-0");assert(r.value.productos_estrella.length===2);assert(r.value.whatsapp===null)});
+await test("rubros originales y confirmados sobreviven al validador",()=>{const r=validateAndNormalizeRegistration({...base,rubros_macro:["Artículos hospitalarios","Insumos médicos","Oficio singular XYZ"]}); assert(r.ok); assert(JSON.stringify(r.value.rubros_macro)===JSON.stringify(["Artículos hospitalarios","Insumos médicos","Oficio singular XYZ"]));});
 await test("RUT inválido",()=>assert(!validateAndNormalizeRegistration({...base,rut_empresa:"76.123.456-7"}).ok));
 await test("RUT de cuerpo cero",()=>assert(!validateAndNormalizeRegistration({...base,rut_empresa:"00.000.000-0"}).ok));
 await test("RUT rechaza caracteres ajenos",()=>assert(!validateAndNormalizeRegistration({...base,rut_empresa:"76x123x456-0"}).ok));
