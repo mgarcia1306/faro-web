@@ -66,3 +66,18 @@ simulado. Para probar el formulario completo sin conexión a producción:
 solicitud externa y no envía mensajes. Ejecutar antes de Firebase Hosting:
 la disponibilidad de Chromium y la batería Deno siguen siendo requisitos de
 validación del despliegue. No desplegar ni fusionar este candidato automáticamente.
+
+## Bienvenida posterior a activación
+
+Aplicar la propuesta `20261219_bienvenida_activacion.sql` antes de desplegar
+`activar-cliente`. Se conserva `WELCOME` para el primer correo con código.
+`ACTIVATED_WELCOME` se reserva en la misma transacción de una activación nueva,
+se envía a la dirección registrada usando las restricciones SMTP existentes y
+se finaliza con SENT, FAILED o UNCERTAIN. Una activación anterior no reserva
+nada. Una reserva CLAIMED interrumpida o UNCERTAIN exige conciliación manual:
+nunca se reenvía automáticamente. FAILED también se revisa manualmente en el
+piloto. La entrega no condiciona la confirmación de una activación ya realizada.
+No se publica el perfil ni identificadores del outbox en la respuesta HTTP.
+El correo se compone desde el perfil persistido y los horarios aplicables.
+El envío no tiene cron ni tarea de recuperación automática.
+Pruebas sin correo real: `node --test tests/activation-welcome.test.mjs`.
