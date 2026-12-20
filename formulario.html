@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Configura tu radar FARO para encontrar oportunidades de Compras Ágiles relevantes para tu empresa.">
   <title>FARO | Configura tu radar</title>
-  <link rel="stylesheet" href="css/style.css?v=multirrubro-2">
+  <link rel="stylesheet" href="css/style.css?v=multirrubro-3">
   <link rel="icon" href="assets/favicon.ico">
 </head>
 <body class="wizard-page">
@@ -133,15 +133,16 @@
           <div id="rubros-opciones" class="rubros-opciones" role="group" aria-label="Rubros específicos"></div>
           <button type="button" class="add-field" id="rubro-otro">+ No encuentro mi rubro</button>
           <div id="rubro-manual-panel" class="rubro-manual" hidden>
-            <label for="rubro-manual">Escribe tu rubro</label>
-            <input type="text" id="rubro-manual" maxlength="120" placeholder="Ej. artículos hospitalarios" aria-describedby="rubro-equivalencia-ayuda">
-            <small id="rubro-equivalencia-ayuda">Buscar equivalencia compara tu texto con los nombres y equivalencias del catálogo FARO. Por ejemplo, «artículos hospitalarios» puede sugerir «Insumos médicos». Si confirmas, se conservan ambos nombres; si no hay una coincidencia confiable, puedes conservar tu rubro tal como lo escribiste.</small>
-            <button type="button" class="add-field" id="rubro-sugerir">Buscar equivalencia</button>
-            <button type="button" class="add-field" id="rubro-cancelar">Cancelar</button>
-            <div id="rubro-sugerencia" aria-live="polite" hidden>
+            <label for="rubro-manual">Escribe tu rubro y presiona Enter</label>
+            <small id="rubro-equivalencia-ayuda">Te sugeriremos el rubro más adecuado si encontramos uno. Puedes guardar la sugerencia (conservaremos también el nombre que escribiste) o guardar solo tu rubro personalizado.</small>
+            <input type="text" id="rubro-manual" maxlength="120" placeholder="Ej. artículos hospitalarios" aria-describedby="rubro-equivalencia-ayuda" enterkeyhint="search">
+            <div id="rubro-sugerencia" role="status" aria-live="polite" hidden>
               <p id="rubro-mensaje"></p>
-              <button type="button" class="add-field" id="rubro-confirmar" hidden>Confirmar sugerencia</button>
-              <button type="button" class="add-field" id="rubro-conservar">Conservar mi rubro</button>
+            </div>
+            <div class="rubro-manual-acciones">
+              <button type="button" class="add-field" id="rubro-confirmar" hidden>Guardar sugerencia</button>
+              <button type="button" class="add-field" id="rubro-conservar" hidden>Guardar mi rubro</button>
+              <button type="button" class="add-field" id="rubro-cancelar">Cancelar</button>
             </div>
           </div>
           <p id="rubros-carga" class="field-hint" role="status"></p>
@@ -295,6 +296,6 @@
 
   <footer class="wizard-footer"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p></footer>
   <script src="js/sugerencias.js?v=multirrubro-1"></script>
-  <script src="js/formulario.js?v=multirrubro-2"></script>
+  <script src="js/formulario.js?v=multirrubro-3"></script>
 </body>
 </html>

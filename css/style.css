@@ -232,6 +232,10 @@ body>footer:not(.site-footer){padding:40px 20px;background:#080f20;color:#aeb9ca
 .rubros-opciones label>span{min-width:0;overflow-wrap:anywhere}
 .rubros-opciones input{flex:0 0 auto;accent-color:var(--blue);width:18px;height:18px;margin:0!important}
 .rubro-manual{padding:12px;border:1px solid #dce7ef;border-radius:10px;background:#f7fafc;margin-top:8px}
+#rubro-sugerencia{margin-top:14px;font-size:.9rem;color:var(--navy)}
+.rubro-manual-acciones{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.rubro-manual-acciones button{margin-top:6px}
+.rubro-manual-acciones button[hidden]{display:none!important}
 .rubros-seleccion{margin-top:14px;color:var(--navy);font-size:.87rem}
 .rubros-seleccion ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0}
 .rubros-seleccion li{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:#eef7fc;border:1px solid #dce7ef;border-radius:10px;padding:4px 8px;overflow-wrap:anywhere}

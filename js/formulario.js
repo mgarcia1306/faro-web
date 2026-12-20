@@ -33,6 +33,7 @@
   const rubroPanel = document.getElementById("rubro-manual-panel");
   const rubroSugerencia = document.getElementById("rubro-sugerencia");
   const rubroConfirmar = document.getElementById("rubro-confirmar");
+  const rubroConservar = document.getElementById("rubro-conservar");
   let rubrosElegidos = [], rubroCatalogo = null, sugerido = null;
   const areasElegidas = new Set();
   function renderAreas() {
@@ -118,7 +119,7 @@
       return true;
     } catch(error) {setError(rubroArea,"rubros-error",error.message);renderRubros();return false;}
   }
-  function limpiarSugerencia() {sugerido=null;rubroSugerencia.hidden=true;rubroConfirmar.hidden=true;}
+  function limpiarSugerencia() {sugerido=null;rubroSugerencia.hidden=true;rubroConfirmar.hidden=true;rubroConservar.hidden=true;}
   function abrirManual() {rubroPanel.hidden=false;rubroManual.focus();}
   function finalizarManual(r) {
     if(agregarSeleccionRubro(r,rubroManual.value)) {
@@ -132,12 +133,14 @@
     clearError(rubroArea,"rubros-error");document.getElementById("rubro-otro").focus();
   });
   rubroManual.addEventListener("input",limpiarSugerencia);
-  rubroManual.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();document.getElementById("rubro-sugerir").click();}});
-  document.getElementById("rubro-sugerir").addEventListener("click",()=>{
+  rubroManual.addEventListener("keydown",event=>{
+    if(event.key!=="Enter" || event.isComposing) return;
+    event.preventDefault();
     if(!rubroApi.normalizarTexto(rubroManual.value)){setError(rubroArea,"rubros-error","Escribe un rubro válido.");return;}
     sugerido=rubroCatalogo?.sugerir(rubroManual.value)??null;
-    document.getElementById("rubro-mensaje").textContent=sugerido?"¿Te refieres a "+sugerido.nombre+"?":"No encontramos una equivalencia confiable. Puedes conservar tu rubro.";
-    rubroConfirmar.hidden=!sugerido;rubroSugerencia.hidden=false;
+    clearError(rubroArea,"rubros-error");
+    document.getElementById("rubro-mensaje").textContent=sugerido?"Rubro sugerido: "+sugerido.nombre:"No encontramos una sugerencia cercana, pero puedes guardar tu rubro personalizado.";
+    rubroConfirmar.hidden=!sugerido;rubroConservar.hidden=false;rubroSugerencia.hidden=false;
   });
   rubroConfirmar.addEventListener("click",()=>{if(sugerido)finalizarManual(sugerido);});
   document.getElementById("rubro-conservar").addEventListener("click",()=>finalizarManual(null));
