@@ -20,7 +20,7 @@ def test():
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-            page=browser.new_page(viewport={"width":390,"height":844})
+            page=browser.new_page(viewport={"width":int(os.getenv("FARO_TEST_VIEWPORT_WIDTH", "390")),"height":844})
             page.route("**/*",lambda r: r.continue_() if r.request.url.startswith(base+"/") else r.abort())
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
@@ -34,7 +34,14 @@ def test():
             construction = page.locator('#rubros input[value="construccion-e-industria"]')
             technology = page.locator('#rubros input[value="tecnologia-y-comunicaciones"]')
             construction.locator("..").click()
-            page.locator('#rubros-opciones input[value="ferreteria"]').check()
+            choice = page.locator('#rubros-opciones input[value="ferreteria"]')
+            spacing = choice.evaluate("""input => {
+                const label = input.parentElement, span = label.querySelector("span");
+                return { display: getComputedStyle(label).display,
+                         gap: span.getBoundingClientRect().left - input.getBoundingClientRect().right };
+            }""")
+            assert spacing["display"] == "flex" and spacing["gap"] >= 8, spacing
+            choice.check()
             technology.locator("..").click()
             page.locator('#rubros-opciones input[value="informatica"]').check()
             expect(page.locator('#rubros-opciones input[value="ferreteria"]')).to_be_checked()
@@ -52,6 +59,8 @@ def test():
             expect(page.locator("#rubros-contador")).to_have_text("3 de 20 valores")
             second.uncheck()
             page.locator("#rubro-otro").click()
+            expect(page.locator("#rubro-equivalencia-ayuda")).to_be_visible()
+            expect(page.locator("#rubro-equivalencia-ayuda")).to_contain_text("se conservan ambos nombres")
             page.locator("#rubro-manual").fill("Artículos hospitalarios")
             page.locator("#rubro-sugerir").click()
             expect(page.locator("#rubro-mensaje")).to_contain_text("Insumos médicos")

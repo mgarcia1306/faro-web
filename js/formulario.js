@@ -84,7 +84,9 @@
           }
           [...rubroOpciones.querySelectorAll("input")].find(input => input.value === r.id)?.focus();
         });
-        label.append(check, document.createTextNode(r.nombre));
+        const texto = document.createElement("span");
+        texto.textContent = r.nombre;
+        label.append(check, texto);
         grid.append(label);
       }
       rubroOpciones.append(section);

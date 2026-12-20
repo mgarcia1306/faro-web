@@ -228,7 +228,8 @@ body>footer:not(.site-footer){padding:40px 20px;background:#080f20;color:#aeb9ca
 .list-counter{color:var(--muted);font-size:.78rem;font-weight:500}
 .rubros-seleccion li span{min-width:0}
 
-.rubros-opciones label{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 12px;border:1px solid #dce7ef;border-radius:9px;overflow-wrap:anywhere;cursor:pointer}
+#clienteForm .rubros-opciones label{display:flex;align-items:center;gap:9px;margin:0;min-height:44px;padding:8px 12px;border:1px solid #dce7ef;border-radius:9px;overflow-wrap:anywhere;cursor:pointer}
+.rubros-opciones label>span{min-width:0;overflow-wrap:anywhere}
 .rubros-opciones input{flex:0 0 auto;accent-color:var(--blue);width:18px;height:18px;margin:0!important}
 .rubro-manual{padding:12px;border:1px solid #dce7ef;border-radius:10px;background:#f7fafc;margin-top:8px}
 .rubros-seleccion{margin-top:14px;color:var(--navy);font-size:.87rem}

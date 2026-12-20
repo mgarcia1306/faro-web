@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Configura tu radar FARO para encontrar oportunidades de Compras Ágiles relevantes para tu empresa.">
   <title>FARO | Configura tu radar</title>
-  <link rel="stylesheet" href="css/style.css?v=multirrubro-1">
+  <link rel="stylesheet" href="css/style.css?v=multirrubro-2">
   <link rel="icon" href="assets/favicon.ico">
 </head>
 <body class="wizard-page">
@@ -134,7 +134,8 @@
           <button type="button" class="add-field" id="rubro-otro">+ No encuentro mi rubro</button>
           <div id="rubro-manual-panel" class="rubro-manual" hidden>
             <label for="rubro-manual">Escribe tu rubro</label>
-            <input type="text" id="rubro-manual" maxlength="120" placeholder="Ej. artículos hospitalarios">
+            <input type="text" id="rubro-manual" maxlength="120" placeholder="Ej. artículos hospitalarios" aria-describedby="rubro-equivalencia-ayuda">
+            <small id="rubro-equivalencia-ayuda">Buscar equivalencia compara tu texto con los nombres y equivalencias del catálogo FARO. Por ejemplo, «artículos hospitalarios» puede sugerir «Insumos médicos». Si confirmas, se conservan ambos nombres; si no hay una coincidencia confiable, puedes conservar tu rubro tal como lo escribiste.</small>
             <button type="button" class="add-field" id="rubro-sugerir">Buscar equivalencia</button>
             <button type="button" class="add-field" id="rubro-cancelar">Cancelar</button>
             <div id="rubro-sugerencia" aria-live="polite" hidden>
@@ -294,6 +295,6 @@
 
   <footer class="wizard-footer"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p></footer>
   <script src="js/sugerencias.js?v=multirrubro-1"></script>
-  <script src="js/formulario.js?v=multirrubro-1"></script>
+  <script src="js/formulario.js?v=multirrubro-2"></script>
 </body>
 </html>
