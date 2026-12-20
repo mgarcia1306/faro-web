@@ -123,12 +123,32 @@ def test():
             exclusion.fill("arriendo")
             page.locator("#next-step").click()
             expect(page.locator('[data-step="3"]')).to_be_visible()
+            page.locator('input[name="cobertura_tipo"][value="REGIONAL"]').locator("..").click()
+            expect(page.locator("#regiones-fieldset")).to_be_visible()
+            regions=page.locator(".regions-grid input[type=checkbox]")
+            expect(regions).to_have_count(16)
+            for region in regions.all():
+                spacing=region.evaluate("""input => {
+                    const label=input.parentElement, span=label.querySelector("span");
+                    return {display:getComputedStyle(label).display,
+                            gap:span.getBoundingClientRect().left-input.getBoundingClientRect().right,
+                            width:input.getBoundingClientRect().width};
+                }""")
+                assert spacing["display"]=="flex" and spacing["gap"]>=8 and spacing["width"]>=17,spacing
+            regions.first.locator("..").locator("span").click()
+            expect(regions.first).to_be_checked()
+            regions.first.locator("..").locator("span").click()
+            expect(regions.first).not_to_be_checked()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),"desbordamiento de regiones"
             page.locator("#todas-regiones").locator("..").click()
             expect(page.locator("#todas-regiones")).to_be_checked()
             page.locator('input[name="Sello_Mujer"][value="NO"]').locator("..").click()
             expect(page.locator('input[name="Sello_Mujer"][value="NO"]')).to_be_checked()
             page.locator("#next-step").click()
             expect(page.locator('[data-step="4"]')).to_be_visible()
+            for checkbox in page.locator(".terms-box input[type=checkbox]").all():
+                gap=checkbox.evaluate("""input => input.nextElementSibling.getBoundingClientRect().left-input.getBoundingClientRect().right""")
+                assert gap>=8,gap
             page.locator("#acepta_terminos").check()
             page.locator("#acepta_alertas").check()
             page.locator("#submit-radar").click()
