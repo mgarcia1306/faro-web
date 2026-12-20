@@ -84,3 +84,33 @@ test('selector y validador real mantienen el contrato de registro',async()=>{
   assert.equal(result.ok,true,JSON.stringify(result));
   assert.deepEqual(result.value.rubros_macro,['Artículos hospitalarios','Oficio singular XYZ','Insumos médicos']);
 });
+
+test('listas: agregar individual, lote separado, duplicados y entradas vacías',()=>{
+  const a=f.agregarTextos([], ' jeringas,  pernos, JERINGAS, , curetas ');
+  assert.deepEqual(a,['jeringas','pernos','curetas']);
+  assert.deepEqual(f.agregarTextos(a,'PERNOS; computadores\nmaterial   eléctrico'),['jeringas','pernos','curetas','computadores','material eléctrico']);
+  assert.deepEqual(f.agregarTextos(a,' , ; '),a);
+  assert.deepEqual(f.agregarTextos([], ' usados, REACONDICIONADOS, Usados '),['usados','REACONDICIONADOS']);
+});
+test('listas: límite exacto de 50 elementos y 180 caracteres; rechazo atómico',()=>{
+  const a = f.agregarTextos([], Array.from({length:49},(_,i)=>'Producto '+i).join(','));
+  assert.equal(f.agregarTextos(a,'x'.repeat(180)).length,50);
+  assert.throws(()=>f.agregarTextos(a,'nuevo, otro'),/50/);
+  assert.throws(()=>f.agregarTextos(a,'x'.repeat(181)),/180/);
+  assert.equal(a.length,49);
+  assert.equal(f.agregarTextos(a,'producto 0').length,49);
+});
+test('listas del formulario con el validador de registro existente', async()=>{
+  const {validateAndNormalizeRegistration}=await import('../supabase/functions/_shared/core.js');
+  const resultado=validateAndNormalizeRegistration({
+    nombre_empresa:'Empresa simulada',rut_empresa:'76.123.456-0',contacto:'Contacto ficticio',
+    correo:'prueba@example.test',whatsapp:null,region_empresa:14,experiencia:'NUNCA',inscrito:'SI',
+    cobertura_tipo:'NACIONAL',cobertura:[],rubros_macro:['Ferretería','Informática'],
+    productos_estrella:f.agregarTextos(['Pernos'],' computadores, PERNOS, tornillos'),
+    exclusiones:f.agregarTextos(['usados'],'USADOS, reparación'),
+    monto_min:null,monto_max:null,sello_mujer:null,flexibilidad_comercial:'NO',acepta_terminos:true,acepta_alertas:true
+  });
+  assert.equal(resultado.ok,true,JSON.stringify(resultado));
+  assert.deepEqual(resultado.value.productos_estrella,['Pernos','computadores','tornillos']);
+  assert.deepEqual(resultado.value.exclusiones,['usados','reparación']);
+});

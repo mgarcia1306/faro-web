@@ -209,7 +209,25 @@ body>footer:not(.site-footer){padding:40px 20px;background:#080f20;color:#aeb9ca
 .resend-panel{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}.resend-panel h2{color:var(--navy);font-size:1.3rem}.resend-panel>p{color:var(--muted)}.resend-panel .btn{width:min(100%,480px)}.resend-panel .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}#resend-status{margin:12px auto;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
 
 /* Selector de rubros comerciales */
-.rubros-opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:8px;margin-top:12px}
+.rubros-areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rubros-areas label{position:relative;cursor:pointer}
+.rubros-areas input{position:absolute;opacity:0;width:1px;height:1px}
+.rubros-areas label span{display:block;padding:8px 14px;min-height:44px;border:1.5px solid #c9d5df;border-radius:999px;background:var(--white);color:var(--navy);font-weight:650}
+.rubros-areas input:checked+span{border-color:var(--bright);background:var(--pale);box-shadow:0 0 0 1px var(--bright);color:var(--blue)}
+.rubros-areas input:checked+span::before{content:"✓ ";font-weight:800}
+.rubros-areas input:focus-visible+span{outline:3px solid var(--bright);outline-offset:2px}
+.rubros-areas label span,.rubros-seleccion li span{overflow-wrap:anywhere}
+.rubros-areas:focus-visible{outline:2px solid var(--bright);outline-offset:4px}
+.rubros-opciones{display:grid;gap:12px;margin-top:12px}
+.rubros-opciones section{border:1px solid var(--line);padding:12px;border-radius:10px;background:#f8fafc;min-width:0}
+.rubros-opciones h3{font-size:.88rem;color:var(--navy);margin-bottom:8px}
+.rubros-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:8px}
+.list-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px}
+.list-entry .list-add{margin:7px 0 0;padding:9px 13px;border:1px solid var(--blue);border-radius:9px;min-height:47px;background:var(--pale);color:var(--blue)}
+.list-entry .list-add:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
+.list-counter{color:var(--muted);font-size:.78rem;font-weight:500}
+.rubros-seleccion li span{min-width:0}
+
 .rubros-opciones label{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 12px;border:1px solid #dce7ef;border-radius:9px;overflow-wrap:anywhere;cursor:pointer}
 .rubros-opciones input{flex:0 0 auto;accent-color:var(--blue);width:18px;height:18px;margin:0!important}
 .rubro-manual{padding:12px;border:1px solid #dce7ef;border-radius:10px;background:#f7fafc;margin-top:8px}

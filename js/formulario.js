@@ -15,8 +15,6 @@
   const regionsFieldset = document.getElementById("regiones-fieldset");
   const regionCheckboxes = [...document.querySelectorAll(".region")];
   let currentStep = 1;
-  let productCounter = 1;
-  let exclusionCounter = 1;
   let simulatedRecord = null;
   window.FARO_LOCAL_SIMULATION = null;
 
@@ -26,7 +24,6 @@
     const element = document.getElementById(id);
     return element?.selectedOptions[0]?.textContent.trim() || "";
   };
-  const listValues = (selector) => [...form.querySelectorAll(selector)].map((input) => input.value.trim()).filter(Boolean);
 
   const rubroApi = window.FaroSugerencias;
   const rubroArea = document.getElementById("rubros");
@@ -37,22 +34,63 @@
   const rubroSugerencia = document.getElementById("rubro-sugerencia");
   const rubroConfirmar = document.getElementById("rubro-confirmar");
   let rubrosElegidos = [], rubroCatalogo = null, sugerido = null;
+  const areasElegidas = new Set();
+  function renderAreas() {
+    rubroArea.replaceChildren();
+    for (const grupo of rubroCatalogo?.grupos ?? []) {
+      const label = document.createElement("label");
+      const check = document.createElement("input");
+      const texto = document.createElement("span");
+      check.type = "checkbox";
+      check.value = grupo.id;
+      check.checked = areasElegidas.has(grupo.id);
+      check.setAttribute("aria-controls", "rubros-opciones");
+      texto.textContent = grupo.nombre;
+      check.addEventListener("change", () => {
+        if (check.checked) areasElegidas.add(grupo.id);
+        else {
+          areasElegidas.delete(grupo.id);
+          const ids = new Set(grupo.rubros.map(r => r.id));
+          rubrosElegidos = rubrosElegidos.filter(item => !ids.has(item.id));
+        }
+        clearError(rubroArea, "rubros-error");
+        renderRubros();
+      });
+      label.append(check, texto);
+      rubroArea.append(label);
+    }
+  }
   function renderRubros() {
     rubroOpciones.replaceChildren();
-    const grupo = rubroCatalogo?.grupos.find(g => g.id === rubroArea.value);
-    for (const r of grupo?.rubros ?? []) {
-      const label = document.createElement("label"), check = document.createElement("input");
-      check.type = "checkbox";
-      check.value = r.id;
-      check.checked = rubrosElegidos.some(item => item.id === r.id);
-      check.addEventListener("change", () => {
-        if (check.checked) agregarSeleccionRubro(r);
-        else {rubrosElegidos=rubrosElegidos.filter(item=>item.id!==r.id); renderRubros(); }
-        [...rubroOpciones.querySelectorAll("input")].find(input=>input.value===r.id)?.focus();
-      });
-      label.append(check, document.createTextNode(r.nombre));
-      rubroOpciones.append(label);
+    for (const grupo of rubroCatalogo?.grupos ?? []) {
+      if (!areasElegidas.has(grupo.id)) continue;
+      const section = document.createElement("section");
+      const heading = document.createElement("h3");
+      heading.textContent = grupo.nombre;
+      const grid = document.createElement("div");
+      grid.className = "rubros-grid";
+      section.append(heading, grid);
+      for (const r of grupo.rubros) {
+        const label = document.createElement("label"), check = document.createElement("input");
+        check.type = "checkbox";
+        check.value = r.id;
+        check.checked = rubrosElegidos.some(item => item.id === r.id);
+        check.addEventListener("change", () => {
+          if (check.checked) agregarSeleccionRubro(r);
+          else {
+            rubrosElegidos = rubrosElegidos.filter(item => item.id !== r.id);
+            clearError(rubroArea, "rubros-error");
+            renderRubros();
+          }
+          [...rubroOpciones.querySelectorAll("input")].find(input => input.value === r.id)?.focus();
+        });
+        label.append(check, document.createTextNode(r.nombre));
+        grid.append(label);
+      }
+      rubroOpciones.append(section);
     }
+    document.getElementById("rubros-contador").textContent =
+      rubroApi.rubrosPayload(rubrosElegidos).length + " de 20 valores";
     rubroLista.replaceChildren();
     if (!rubrosElegidos.length) {
       const li=document.createElement("li");li.textContent="Sin rubros seleccionados";rubroLista.append(li);
@@ -68,6 +106,11 @@
   function agregarSeleccionRubro(r, original=null) {
     try {
       rubrosElegidos=rubroApi.agregarRubro(rubrosElegidos,r,original);
+      const grupo = r && rubroCatalogo?.grupos.find(g => g.rubros.some(item => item.id === r.id));
+      if (grupo && !areasElegidas.has(grupo.id)) {
+        areasElegidas.add(grupo.id);
+        renderAreas();
+      }
       clearError(rubroArea,"rubros-error");
       renderRubros();
       return true;
@@ -81,7 +124,6 @@
       document.getElementById("rubro-otro").focus();
     }
   }
-  rubroArea.addEventListener("change",renderRubros);
   document.getElementById("rubro-otro").addEventListener("click",abrirManual);
   document.getElementById("rubro-cancelar").addEventListener("click",()=>{
     rubroManual.value="";limpiarSugerencia();rubroPanel.hidden=true;
@@ -101,29 +143,13 @@
   fetch("data/rubros_faro.json").then(r=>{if(!r.ok)throw Error("Catálogo no disponible");return r.json();})
     .then(mapa=>{
       rubroCatalogo=rubroApi.indexarRubros(mapa);
-      rubroArea.replaceChildren(new Option("Selecciona un área",""));
-      for(const g of rubroCatalogo.grupos)rubroArea.add(new Option(g.nombre,g.id));
+      renderAreas();
       renderRubros();
     }).catch(()=>{
-      rubroArea.replaceChildren(new Option("Catálogo no disponible",""));
+      rubroArea.textContent = "Catálogo no disponible";
       document.getElementById("rubros-carga").textContent="Puedes ingresar tus rubros manualmente.";
     });
   renderRubros();
-
-  function normalizeTextArray(values, splitItems = false) {
-    const expandedValues = splitItems
-      ? values.flatMap((value) => value.split(/[,;\n]/))
-      : values;
-    const seen = new Set();
-    return expandedValues.reduce((items, value) => {
-      const normalizedValue = value.trim().replace(/\s+/g, " ");
-      const comparisonKey = normalizedValue.toLocaleLowerCase("es-CL");
-      if (!normalizedValue || seen.has(comparisonKey)) return items;
-      seen.add(comparisonKey);
-      items.push(normalizedValue);
-      return items;
-    }, []);
-  }
 
   function normalizeIntegerArray(values) {
     return [...new Set(values.map((value) => Number.parseInt(value, 10)).filter(Number.isInteger))];
@@ -261,9 +287,11 @@
       setError(rubroArea,"rubros-error",rubroManual.value.trim()?"Confirma o conserva el rubro escrito antes de continuar.":"Selecciona o agrega al menos un rubro comercial.");
       valid=false;
     }
-    const products = listValues("input[name='productos[]']");
-    const firstProduct = form.querySelector("input[name='productos[]']");
-    if (!products.length) {
+    const productsValid = commitTextList("productos");
+    const exclusionsValid = commitTextList("exclusiones");
+    if (!productsValid || !exclusionsValid) valid = false;
+    const firstProduct = textLists.productos.input;
+    if (productsValid && !textLists.productos.items.length) {
       setError(firstProduct, "productos-error", "Agrega al menos un producto o servicio para tu radar.");
       valid = false;
     }
@@ -361,30 +389,55 @@
     }
   }
 
-  function createDynamicRow(listId) {
-    const isProduct = listId === "productos-list";
-    const counter = isProduct ? ++productCounter : ++exclusionCounter;
-    const prefix = isProduct ? "prod" : "exc";
-    const noun = isProduct ? "producto o servicio" : "exclusión";
-    const row = document.createElement("div");
-    row.className = "dynamic-row";
-    const label = document.createElement("label");
-    label.className = "sr-only";
-    label.htmlFor = `${prefix}_${counter}`;
-    label.textContent = noun;
-    const input = document.createElement("input");
-    input.type = "text";
-    input.id = `${prefix}_${counter}`;
-    input.name = isProduct ? "productos[]" : "exclusiones[]";
-    input.placeholder = isProduct ? "Escribe un producto o servicio" : "Escribe algo que no quieres recibir";
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "remove-field";
-    remove.setAttribute("aria-label", `Quitar ${noun}`);
-    remove.title = "Quitar";
-    remove.textContent = "×";
-    row.append(label, input, remove);
-    return row;
+  // Se conserva el contrato text[] de registro; cada elemento se valida antes de agregarse.
+  const textLists = {
+    productos: { input: document.getElementById("prod_1"), items: [], noun: "producto o servicio", suffix: "agregados" },
+    exclusiones: { input: document.getElementById("exc_1"), items: [], noun: "exclusión", suffix: "agregadas" }
+  };
+  function renderTextList(key) {
+    const state = textLists[key];
+    const list = document.getElementById(key + "-list");
+    list.replaceChildren();
+    for (const [index, item] of state.items.entries()) {
+      const li = document.createElement("li"), texto = document.createElement("span");
+      texto.textContent = item;
+      const quitar = document.createElement("button");
+      quitar.type = "button";
+      quitar.textContent = "×";
+      quitar.setAttribute("aria-label", "Quitar " + state.noun + ": " + item);
+      quitar.addEventListener("click", () => {
+        state.items.splice(index, 1);
+        renderTextList(key);
+        clearError(state.input, key + "-error");
+        state.input.focus();
+      });
+      li.append(texto, quitar);
+      list.append(li);
+    }
+    document.getElementById(key + "-contador").textContent = state.items.length + " de 50 " + state.suffix;
+  }
+  function commitTextList(key) {
+    const state = textLists[key];
+    try {
+      state.items = rubroApi.agregarTextos(state.items, state.input.value);
+    } catch (error) {
+      setError(state.input, key + "-error", error.message);
+      return false;
+    }
+    state.input.value = "";
+    clearError(state.input, key + "-error");
+    renderTextList(key);
+    return true;
+  }
+  for (const [key, state] of Object.entries(textLists)) {
+    state.input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        commitTextList(key);
+      }
+    });
+    state.input.addEventListener("input", () => clearError(state.input, key + "-error"));
+    renderTextList(key);
   }
 
   function updateCoverageVisibility() {
@@ -444,8 +497,8 @@
       ["Experiencia", displayLabel(getValue("experiencia"), experienceLabels)], ["Registro de Proveedores", displayLabel(getValue("inscrito"), providerLabels)]
     ]);
     addSummaryCard("Tu oferta", 2, [
-      ["Rubros", rubrosElegidos.map(item=>item.original && item.original!==item.nombre?item.original+" → "+item.nombre:item.nombre).join(", ")], ["Productos o servicios", listValues("input[name='productos[]']").join(", ")],
-      ["Exclusiones", listValues("input[name='exclusiones[]']").join(", ") || "Sin exclusiones"], ["Flexibilidad", displayLabel(getCheckedValue("flexibilidad"), flexibilityLabels)]
+      ["Rubros", rubrosElegidos.map(item=>item.original && item.original!==item.nombre?item.original+" → "+item.nombre:item.nombre).join(", ")], ["Productos o servicios", textLists.productos.items.join(", ")],
+      ["Exclusiones", textLists.exclusiones.items.join(", ") || "Sin exclusiones"], ["Flexibilidad", displayLabel(getCheckedValue("flexibilidad"), flexibilityLabels)]
     ]);
     addSummaryCard("Tu alcance", 3, [
       ["Cobertura", coverage], ["Monto mínimo", formatCurrency(getValue("monto_min"))], ["Monto máximo", formatCurrency(getValue("monto_max"))],
@@ -465,8 +518,8 @@
       experiencia: getValue("experiencia"),
       inscrito: getValue("inscrito"),
       rubros_macro: rubroApi.rubrosPayload(rubrosElegidos),
-      productos_estrella: normalizeTextArray(listValues("input[name='productos[]']")),
-      exclusiones: normalizeTextArray(listValues("input[name='exclusiones[]']")),
+      productos_estrella: [...textLists.productos.items],
+      exclusiones: [...textLists.exclusiones.items],
       flexibilidad_comercial: getCheckedValue("flexibilidad"),
       cobertura_tipo: getCheckedValue("cobertura_tipo"),
       cobertura: nationalCoverage ? [] : normalizeIntegerArray(regionCheckboxes.filter((region) => region.checked).map((region) => region.value)),
@@ -490,21 +543,11 @@
   previousButton.addEventListener("click", () => showStep(currentStep - 1));
 
   form.addEventListener("click", (event) => {
-    const addButton = event.target.closest("[data-add-to]");
+    const addButton = event.target.closest("[data-add-list]");
     if (addButton) {
-      const list = document.getElementById(addButton.dataset.addTo);
-      const row = createDynamicRow(addButton.dataset.addTo);
-      list.append(row);
-      row.querySelector("input").focus();
-      return;
-    }
-    const removeButton = event.target.closest(".remove-field");
-    if (removeButton) {
-      const row = removeButton.closest(".dynamic-row");
-      const list = row.closest(".dynamic-list");
-      const isProduct = list.id === "productos-list";
-      if (isProduct && list.children.length === 1) row.querySelector("input").value = "";
-      else row.remove();
+      const key = addButton.dataset.addList;
+      commitTextList(key);
+      textLists[key].input.focus();
       return;
     }
     const editButton = event.target.closest("[data-edit-step]");
@@ -514,7 +557,6 @@
   form.addEventListener("input", (event) => {
     const element = event.target;
     if (element.id) clearError(element, `${element.id}-error`);
-    if (element.name === "productos[]") clearError(form.querySelector("input[name='productos[]']"), "productos-error");
   });
 
   form.addEventListener("change", (event) => {

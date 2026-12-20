@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Configura tu radar FARO para encontrar oportunidades de Compras Ágiles relevantes para tu empresa.">
   <title>FARO | Configura tu radar</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=multirrubro-1">
   <link rel="icon" href="assets/favicon.ico">
 </head>
 <body class="wizard-page">
@@ -127,9 +127,9 @@
         </div>
 
         <div class="field field--full">
-          <label for="rubros">Área comercial general <span aria-hidden="true">*</span></label>
-          <select id="rubros" aria-describedby="rubros-help rubros-error"><option value="">Cargando rubros…</option></select>
-          <small id="rubros-help">Selecciona los rubros específicos de cada área. Puedes cambiar de área sin perder tus selecciones.</small>
+          <label id="rubros-label">Áreas comerciales y rubros <span aria-hidden="true">*</span></label>
+          <small id="rubros-help">Marca una o más áreas comerciales y, debajo, todos los rubros específicos que correspondan a tu negocio. Si desmarcas un área, se quitarán sus rubros seleccionados.</small>
+          <div id="rubros" class="rubros-areas" role="group" tabindex="-1" aria-labelledby="rubros-label" aria-describedby="rubros-help rubros-error">Cargando áreas…</div>
           <div id="rubros-opciones" class="rubros-opciones" role="group" aria-label="Rubros específicos"></div>
           <button type="button" class="add-field" id="rubro-otro">+ No encuentro mi rubro</button>
           <div id="rubro-manual-panel" class="rubro-manual" hidden>
@@ -144,27 +144,38 @@
             </div>
           </div>
           <p id="rubros-carga" class="field-hint" role="status"></p>
-          <div class="rubros-seleccion"><strong>Rubros seleccionados</strong><ul id="rubros-seleccionados" aria-live="polite"></ul></div>
+          <div class="rubros-seleccion"><strong>Rubros seleccionados</strong> <span id="rubros-contador" class="list-counter" aria-live="polite">0 de 20 valores</span><ul id="rubros-seleccionados" aria-live="polite"></ul></div>
           <p class="field-error" id="rubros-error" aria-live="polite"></p>
         </div>
 
         <fieldset class="dynamic-fieldset" data-list="productos">
           <legend>Productos o servicios estrella <span aria-hidden="true">*</span></legend>
-          <p class="field-hint">Ejemplos: papel reciclado carta, mantención de computadores, servicio de banquetería.</p>
-          <div class="dynamic-list" id="productos-list">
-            <div class="dynamic-row"><label class="sr-only" for="prod_1">Producto o servicio</label><input type="text" id="prod_1" name="productos[]" placeholder="Escribe un producto o servicio"><button type="button" class="remove-field" aria-label="Quitar producto" title="Quitar">×</button></div>
+          <p class="field-hint" id="productos-help">Escribe uno o varios productos o servicios separados por comas. Pulsa Agregar o Enter. Al continuar se agregarán también los que hayas dejado escritos.</p>
+          <div class="list-entry">
+            <label class="sr-only" for="prod_1">Producto o servicio</label>
+            <input type="text" id="prod_1" name="productos[]" placeholder="Ej.: papel reciclado carta, mantención de computadores" aria-describedby="productos-help productos-error">
+            <button type="button" class="add-field list-add" data-add-list="productos">+ Agregar</button>
           </div>
-          <button type="button" class="add-field" data-add-to="productos-list"><span aria-hidden="true">+</span> Agregar otro producto o servicio</button>
+          <div class="rubros-seleccion">
+            <span id="productos-contador" class="list-counter" role="status">0 de 50 agregados</span>
+            <ul id="productos-list" aria-label="Productos y servicios agregados"></ul>
+          </div>
           <p class="field-error" id="productos-error" aria-live="polite"></p>
         </fieldset>
 
         <fieldset class="dynamic-fieldset" data-list="exclusiones">
           <legend>Productos o servicios que deseas excluir <span class="optional">Opcional</span></legend>
-          <p class="field-hint">Ejemplos: arriendo, instalación, productos usados.</p>
-          <div class="dynamic-list" id="exclusiones-list">
-            <div class="dynamic-row"><label class="sr-only" for="exc_1">Exclusión</label><input type="text" id="exc_1" name="exclusiones[]" placeholder="Escribe algo que no quieres recibir"><button type="button" class="remove-field" aria-label="Quitar exclusión" title="Quitar">×</button></div>
+          <p class="field-hint" id="exclusiones-help">Escribe una o varias exclusiones separadas por comas. Pulsa Agregar o Enter. También se agregarán al continuar.</p>
+          <div class="list-entry">
+            <label class="sr-only" for="exc_1">Exclusión</label>
+            <input type="text" id="exc_1" name="exclusiones[]" placeholder="Ej.: arriendo, instalación, productos usados" aria-describedby="exclusiones-help exclusiones-error">
+            <button type="button" class="add-field list-add" data-add-list="exclusiones">+ Agregar</button>
           </div>
-          <button type="button" class="add-field" data-add-to="exclusiones-list"><span aria-hidden="true">+</span> Agregar otra exclusión</button>
+          <div class="rubros-seleccion">
+            <span id="exclusiones-contador" class="list-counter" role="status">0 de 50 agregadas</span>
+            <ul id="exclusiones-list" aria-label="Exclusiones agregadas"></ul>
+          </div>
+          <p class="field-error" id="exclusiones-error" aria-live="polite"></p>
         </fieldset>
 
         <fieldset class="choice-fieldset" id="flexibilidad-group" aria-describedby="flexibilidad-error">
@@ -282,7 +293,7 @@
   </main>
 
   <footer class="wizard-footer"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p></footer>
-  <script src="js/sugerencias.js"></script>
-  <script src="js/formulario.js"></script>
+  <script src="js/sugerencias.js?v=multirrubro-1"></script>
+  <script src="js/formulario.js?v=multirrubro-1"></script>
 </body>
 </html>
