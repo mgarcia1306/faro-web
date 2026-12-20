@@ -172,6 +172,16 @@ def test():
             page.route("**/data/rubros_faro.json",lambda r:r.abort())
             page.goto(base+"/formulario.html")
             expect(page.locator("#rubros-carga")).to_contain_text("manualmente")
+            # Confirmación pendiente: anonimato, ayuda, límites y navegación sin envío real.
+            page.goto(base+"/gracias.html#correo=p%2A%2A%2A%40example.invalid")
+            expect(page.locator("#registered-email")).to_have_text("p***@example.invalid")
+            assert "#" not in page.url,page.url
+            expect(page.locator(".resend-limits")).to_contain_text("15 minutos")
+            expect(page.locator(".resend-limits")).to_contain_text("2 reenvíos cada 24 horas")
+            expect(page.get_by_role("link",name="faro.radar@gmail.com")).to_have_attribute("href","mailto:faro.radar@gmail.com")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),"desbordamiento de confirmación"
+            page.get_by_role("link",name="Ya tengo mi código").click()
+            expect(page.locator("#activation-code")).to_be_visible()
             browser.close()
     finally:
         server.shutdown()

@@ -242,3 +242,9 @@ body>footer:not(.site-footer){padding:40px 20px;background:#080f20;color:#aeb9ca
 .rubros-seleccion li{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:#eef7fc;border:1px solid #dce7ef;border-radius:10px;padding:4px 8px;overflow-wrap:anywhere}
 .rubros-seleccion button{flex:0 0 32px;height:36px;border:0;background:transparent;color:var(--navy);font-size:1.3rem;cursor:pointer}
 .rubros-seleccion button:focus-visible,.rubros-opciones input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* Confirmación de registro: instrucciones y contacto de soporte. */
+.status-card .resend-limits{margin:12px auto 0;line-height:1.65;color:var(--muted)}
+.resend-limits span{display:block}
+.status-card .status-support{display:block;max-width:560px;margin:24px auto 0;padding:14px 17px;font-size:.85rem;line-height:1.6;overflow-wrap:anywhere}
+.status-support a{color:var(--blue);font-weight:750;text-decoration:underline}

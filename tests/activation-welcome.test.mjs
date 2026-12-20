@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { activatedWelcomeEmail } from "../supabase/functions/_shared/templates.js";
 import { dispatchActivationWelcome } from "../supabase/functions/_shared/activation-welcome.js";
 const profile={correo:"example@example.invalid",contacto:"<script>hola</script>",nombre_empresa:"Empresa & Cía.",region_empresa:14,rubros_macro:["Ferretería"],productos_estrella:["Pernos"],exclusiones:["Arriendo"],cobertura_tipo:"REGIONAL",cobertura:[14,10],monto_min:"0",monto_max:null,flexibilidad_comercial:"NO",sello_mujer:false,plan:"gratuito",fecha_inicio:"2026-12-20T00:00:00Z",fecha_fin:"2027-01-19T00:00:00Z",horarios_entrega:["09:00:00"],inmediato:false};
@@ -12,3 +13,7 @@ for(const [name,send,expected,accepted] of [["rechazo",async()=>({accepted:false
 test("error de marca no reintenta ni invalida activación",async()=>{let calls=0;assert.equal(await dispatchActivationWelcome({reservation,send:async()=>{calls++;return {accepted:true,providerId:"id"}},finish:async()=>{throw Error("db")}}),"NOT_RECORDED");assert.equal(calls,1)});
 
 test("frecuencia contractual sin exponer horas ni ajustes internos",()=>{for(const [plan,expected] of [["gratuito","Hasta 1 envío diario"],["pro","Hasta 2 envíos diarios"],["premium","Alertas inmediatas"]]){const {html}=activatedWelcomeEmail({...profile,plan,horarios_entrega:["01:00:00","09:00:00","17:00:00"]});assert.ok(html.includes(expected));for(const forbidden of ["01:00","09:00","17:00","Horario de alertas"])assert.ok(!html.includes(forbidden),forbidden)}});
+
+// Contrato de contenido de las pantallas sin invocar funciones remotas.
+test("confirmación pendiente: instrucciones, contacto y límites sin afirmar envío",()=>{const html=readFileSync(new URL("../gracias.html",import.meta.url),"utf8");for(const s of ["id=\"registered-email\"","15 minutos","2 reenvíos cada 24 horas","mailto:faro.radar@gmail.com","href=\"activacion.html\"","Ya tengo mi código","id=\"resend-form\"","history.replaceState"])assert.ok(html.includes(s),s);assert.ok(!html.includes("Te enviamos un correo"));assert.ok(!html.includes("formulario de contacto"));});
+test("confirmación exitosa permite cerrar la ventana",()=>{const js=readFileSync(new URL("../js/activacion.js",import.meta.url),"utf8");assert.ok(js.includes("Ahora puedes cerrar esta ventana."));});
