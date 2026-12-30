@@ -50,9 +50,9 @@ test("token y selección del enlace deben ser válidos y únicos",()=>{
  assert.equal(datosEnlace("#t=bad&v=2"),null);
  assert.equal(datosEnlace("#t="+t),null);
 });
-test("con conexión habilitada solo consulta al abrir y registra al confirmar",async()=>{
+test("con conexión habilitada por defecto solo consulta al abrir y registra al confirmar",async()=>{
  const llamadas=[];
- const a=instancia("faro-testing.web.app","#t="+"x".repeat(43)+"&v=2",{activo:true,transport:async p=>{
+ const a=instancia("faro-testing.web.app","#t="+"x".repeat(43)+"&v=2",{transport:async p=>{
    llamadas.push(p);return p.accion==="info"?{status:"disponible",numero:34394823}:{status:"registrada"};
  }});
  await a.listo;assert.equal(llamadas.length,1);assert.equal(llamadas[0].accion,"info");
