@@ -1,0 +1,48 @@
+name: FARO - Pruebas valoración de informe
+on:
+  push:
+    paths:
+      - 'valoracion-informe.html'
+      - 'css/valoracion-informe.css'
+      - 'js/valoracion-informe.js'
+      - 'tests/valoracion-informe.test.mjs'
+      - 'supabase/migrations-proposed/faro_valoracion_informes_propuesto.sql'
+      - 'supabase/functions/registrar-valoracion-informe/**'
+      - 'supabase/tests/test_faro_valoracion_informe.sql'
+      - 'supabase/migrations-proposed/faro_panel_valoraciones_informes_propuesto.sql'
+      - 'supabase/tests/test_faro_panel_valoraciones_informes.sql'
+      - '.github/workflows/prueba-valoracion-informe.yml'
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: faro_test
+          POSTGRES_DB: faro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: faro_test
+      PGDATABASE: faro_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar frontend, handler y PostgreSQL aislado
+        run: |
+          node --test tests/valoracion-informe.test.mjs tests/valoracion.test.mjs supabase/functions/registrar-valoracion-informe/handler.test.mjs
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/test_faro_valoracion_informe.sql -f supabase/tests/test_faro_panel_valoraciones_informes.sql

@@ -9,3 +9,6 @@ verify_jwt = false
 
 [functions.solicitar-reenvio]
 verify_jwt = false
+
+[functions.registrar-valoracion-informe]
+verify_jwt = false
