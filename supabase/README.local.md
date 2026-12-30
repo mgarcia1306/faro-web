@@ -81,3 +81,23 @@ No se publica el perfil ni identificadores del outbox en la respuesta HTTP.
 El correo se compone desde el perfil persistido y los horarios aplicables.
 El envío no tiene cron ni tarea de recuperación automática.
 Pruebas sin correo real: `node --test tests/activation-welcome.test.mjs`.
+
+## Valoración individual de oportunidades (candidato 18-12-2026)
+
+`valoracion.html` con sus CSS y JS integra la futura valoración (confirmación
+obligatoria y motivo negativo opcional). Apertura por loopback: demostración
+sin petición a Supabase, sin datos guardados. En Hosting, sólo los dos dominios
+existentes de faro-testing aceptan un enlace con token opaco. El token se extrae
+del fragmento, se retira del historial y se usa exclusivamente al confirmar;
+no hay clave Supabase ni identificador de cliente en la página.
+
+`node --test tests/valoracion.test.mjs tests/sugerencias.test.js` prueba
+la lógica del navegador con un DOM simulado. Se añaden sólo tres archivos
+públicos a la lista de `preparar-hosting.ps1`; nunca el panel de administración.
+El endpoint y SQL propuestos están en el candidato separado de fap y pertenecen
+a radar_faro (no al proyecto de clientes). No se conectan ni despliegan sin
+validar PostgreSQL, Deno, navegador real y sin autorización expresa.
+
+## Valoración por informe (30-12-2026)
+
+Las migraciones de valoración y permisos del panel se aplicaron en FARO y se verificó RLS. La función registrar-valoracion-informe está desplegada; nunca registra al abrir el enlace. Preparar Hosting con `preparar-hosting.ps1` y publicar en faro-testing. No habilitar el envío de enlaces en fap hasta verificar la página publicada y el endpoint. La valoración individual de oportunidades sigue independiente.

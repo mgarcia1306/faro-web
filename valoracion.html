@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://kqoxbbhazxlnqifzvfzh.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>FARO | Valorar oportunidad</title>
+  <link rel="stylesheet" href="css/valoracion.css">
+</head>
+<body>
+<header class="brand"><img src="img/logo.png" alt="FARO"></header>
+<main>
+  <section class="card" aria-labelledby="heading">
+    <p class="eyebrow">Tu radar FARO</p>
+    <h1 id="heading">¿Te resultó útil esta oportunidad?</h1>
+    <p class="intro">Tu opinión nos ayuda a mejorar las coincidencias que recibes.</p>
+    <p id="demo" class="notice" hidden>Modo de demostración: no se guardará información.</p>
+    <form id="vote-form" hidden>
+      <fieldset>
+        <legend>Selecciona tu respuesta</legend>
+        <label class="choice"><input type="radio" name="valor" value="util" required><span><b>Sí, me interesa</b><small>La oportunidad tiene relación con mi oferta.</small></span></label>
+        <label class="choice"><input type="radio" name="valor" value="no_corresponde" required><span><b>No corresponde</b><small>No es adecuada para mi empresa.</small></span></label>
+      </fieldset>
+      <div id="reason" hidden>
+        <label for="motivo">¿Por qué? (opcional)</label>
+        <select id="motivo">
+          <option value="">Prefiero no indicarlo</option>
+          <option value="producto">Producto o servicio distinto</option>
+          <option value="ubicacion">Ubicación o condiciones de entrega</option>
+          <option value="monto">Monto fuera de mi alcance</option>
+          <option value="plazo">Plazo insuficiente</option>
+          <option value="otro">Otro motivo</option>
+        </select>
+      </div>
+      <button type="submit" id="send">Confirmar valoración</button>
+      <p class="hint">La valoración no modifica automáticamente tu perfil comercial.</p>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+  <p class="footer">FARO es un servicio independiente de ChileCompra y Mercado Público.</p>
+</main>
+<script src="js/valoracion.js" defer></script>
+</body>
+</html>
