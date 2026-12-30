@@ -130,6 +130,20 @@
     return next;
   }
   function quitarRubro(selecciones, indice){return selecciones.filter((_,i)=>i!==indice);}
+  // Listas del formulario: conservar el primer texto y validar el lote completo.
+  function agregarTextos(anteriores, entrada) {
+    const seen = new Set(), items = [];
+    for (const valor of [...anteriores, String(entrada ?? '').split(/[,;\n]/)].flat()) {
+      const texto = String(valor).trim().replace(/\s+/g, ' ');
+      const key = texto.toLocaleLowerCase('es-CL');
+      if (!texto || seen.has(key)) continue;
+      seen.add(key);
+      items.push(texto);
+    }
+    if (items.some(item => item.length > 180)) throw new Error('Cada elemento puede tener hasta 180 caracteres. Corrige el texto antes de continuar.');
+    if (items.length > 50) throw new Error('Puedes agregar hasta 50 elementos. Reduce la lista antes de continuar.');
+    return items;
+  }
   let carga;
   function cargarCatalogo({ base = 'data/', fetcher = globalThis.fetch } = {}) {
     if (!carga) carga = (async () => {
@@ -139,7 +153,7 @@
     })().catch(error => { carga = undefined; throw error; });
     return carga;
   }
-  const api = Object.freeze({ normalizarTexto, indexarCatalogo, indexarRubros, agregarRubro, quitarRubro, rubrosPayload, cargarCatalogo, crearProductoLibre, agregarSeleccion, eliminarSeleccion });
+  const api = Object.freeze({ normalizarTexto, indexarCatalogo, indexarRubros, agregarRubro, quitarRubro, rubrosPayload, agregarTextos, cargarCatalogo, crearProductoLibre, agregarSeleccion, eliminarSeleccion });
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FaroSugerencias = api;
 })(globalThis);

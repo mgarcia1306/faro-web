@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Solicitud de prueba FARO pendiente de confirmación de correo.">
   <title>FARO | Confirma tu correo</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=confirmacion-2">
   <link rel="icon" href="assets/favicon.ico">
 </head>
 <body class="status-page">
@@ -15,15 +15,16 @@
       <div class="status-icon" aria-hidden="true">✉</div>
       <p class="eyebrow">Confirmación pendiente</p>
       <h1 id="pending-title">¡Estás a un paso de encender tu FARO!</h1>
-      <p>Si tu solicitud admite un nuevo envío, recibirás las instrucciones en <strong id="registered-email">el correo registrado</strong>.</p>
       <div class="status-note">
         <strong>Revisa tu bandeja de entrada y la carpeta de spam.</strong>
-        <span>Tu radar permanece pendiente de activación y los 30 días gratuitos todavía no han comenzado.</span>
+        <span>Busca en <strong id="registered-email">el correo registrado</strong> el mensaje con tu código y las instrucciones para activar tu cuenta.</span>
       </div>
-      <p class="status-caption">Por seguridad, FARO no activa el servicio hasta que confirmes el correo mediante una acción explícita.</p>
+      <p class="status-caption">Por seguridad, el servicio y los 30 días gratuitos comenzarán solo después de confirmar tu correo con el código de activación.</p>
+      <a href="activacion.html" class="btn">Ya tengo mi código</a>
       <section class="resend-panel" aria-labelledby="resend-title">
         <h2 id="resend-title">¿No recibiste tu código?</h2>
         <p>Solicita un nuevo código con los datos de tu registro.</p>
+        <p class="status-caption resend-limits">Por seguridad, debes esperar al menos 15 minutos antes de solicitar el reenvío del código.<span>Puedes solicitar hasta 2 reenvíos cada 24 horas.</span><span>También se aplican límites de seguridad.</span></p>
         <form id="resend-form" method="post" autocomplete="off">
           <div class="activation-code-field"><label for="resend-rut">RUT de la empresa</label><input id="resend-rut" required maxlength="12" placeholder="12.345.678-5"></div>
           <div class="activation-code-field"><label for="resend-email">Correo registrado</label><input id="resend-email" type="email" required maxlength="254"></div>
@@ -31,10 +32,9 @@
           <button class="btn" id="resend-submit" type="submit" disabled>Solicitar nuevo código</button>
           <p id="resend-status" role="status" aria-live="polite"></p>
         </form>
-        <p class="status-caption">Hasta dos reenvíos en 24 horas, separados por al menos 15 minutos. También se aplican límites de seguridad.</p>
         <noscript>Activa JavaScript para solicitar un código.</noscript>
       </section>
-      <a href="activacion.html" class="btn">Ya tengo mi código</a>
+      <p class="status-note status-support status-caption">Si tienes problemas para activar tu cuenta, escríbenos a <a href="mailto:faro.radar@gmail.com">faro.radar@gmail.com</a>.</p>
       <p class="status-caption"><a href="index.html">Volver al inicio</a></p>
     </section>
   </main>

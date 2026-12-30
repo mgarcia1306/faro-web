@@ -39,3 +39,16 @@ Pendiente antes de produccion:
 
 La migracion permanece en migrations-proposed.
 No se autoriza su aplicacion automatica.
+
+## Limpieza de registros nunca activados (20-12-2026)
+
+**Aplicada en el proyecto de clientes FARO** (migración Supabase `20261220051203`); el archivo es respaldo de la migración ya aplicada, no una instrucción para ejecutarla de nuevo.
+
+- La tarea `faro-limpiar-registros-pendientes-14-dias` usa el `pg_cron` existente y se ejecuta a diario a las 07:15 UTC. Revisa hasta 100 registros por ciclo.
+- Antigüedad mínima: 14 días desde `fecha_aceptacion`, sin reiniciar el plazo por reenvíos. Sin fecha trazable o con RUT inválido se requiere revisión manual.
+- Se exige estado pendiente de activación, fechas de inicio y fin nulas, ausencia de alertas previas, tokens usados y bienvenida de activación. Se conservan códigos vigentes y envíos reclamados en los últimos 15 minutos; se revisarán de nuevo después de expirar.
+- Se reutiliza el bloqueo por RUT del registro y la activación. Se omiten clientes con bloqueos concurrentes, y se comprueban las condiciones de nuevo antes de borrar. Los tokens y los registros de correo dependientes se eliminan por las claves foráneas existentes.
+- Solo el rol de mantenimiento `postgres` puede ejecutar la función SECURITY INVOKER. No se exponen RUT ni correos en el registro agregado. No se modifican clientes activos, vencidos, ni la base radar_faro.
+- La migración contiene un ensayo con ocho casos y reversión de todos los cambios de prueba. Verificación inicial: tres activos, cero pendientes, cero fixtures y ejecución manual de comprobación con cero eliminaciones. La próxima ejecución automática queda por observar.
+
+Para desactivar temporalmente la rutina sin tocar los registros, un administrador puede ejecutar `select cron.unschedule('faro-limpiar-registros-pendientes-14-dias');`. Para una solicitud de eliminación individual, comprobar primero identidad, estado y evidencia de activación y obtener autorización.

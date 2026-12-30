@@ -32,7 +32,7 @@
     card.classList.add("status-card--success");
     title.textContent = "¡Tu FARO está encendido!";
     copy.textContent = "Tu radar está activo y desde ahora comienzan tus 30 días gratuitos.";
-    status.textContent = "Recibirás informes personalizados cuando FARO detecte oportunidades compatibles con tu empresa.";
+    status.textContent = "Recibirás informes personalizados cuando FARO detecte oportunidades compatibles con tu empresa. Ahora puedes cerrar esta ventana.";
     history.replaceState(null, "", window.location.pathname);
   }
 

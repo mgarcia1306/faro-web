@@ -67,6 +67,21 @@ solicitud externa y no envía mensajes. Ejecutar antes de Firebase Hosting:
 la disponibilidad de Chromium y la batería Deno siguen siendo requisitos de
 validación del despliegue. No desplegar ni fusionar este candidato automáticamente.
 
+## Bienvenida posterior a activación
+
+Aplicar la propuesta `20261219_bienvenida_activacion.sql` antes de desplegar
+`activar-cliente`. Se conserva `WELCOME` para el primer correo con código.
+`ACTIVATED_WELCOME` se reserva en la misma transacción de una activación nueva,
+se envía a la dirección registrada usando las restricciones SMTP existentes y
+se finaliza con SENT, FAILED o UNCERTAIN. Una activación anterior no reserva
+nada. Una reserva CLAIMED interrumpida o UNCERTAIN exige conciliación manual:
+nunca se reenvía automáticamente. FAILED también se revisa manualmente en el
+piloto. La entrega no condiciona la confirmación de una activación ya realizada.
+No se publica el perfil ni identificadores del outbox en la respuesta HTTP.
+El correo se compone desde el perfil persistido y los horarios aplicables.
+El envío no tiene cron ni tarea de recuperación automática.
+Pruebas sin correo real: `node --test tests/activation-welcome.test.mjs`.
+
 ## Valoración individual de oportunidades (candidato 18-12-2026)
 
 `valoracion.html` con sus CSS y JS integra la futura valoración (confirmación
@@ -82,3 +97,7 @@ públicos a la lista de `preparar-hosting.ps1`; nunca el panel de administració
 El endpoint y SQL propuestos están en el candidato separado de fap y pertenecen
 a radar_faro (no al proyecto de clientes). No se conectan ni despliegan sin
 validar PostgreSQL, Deno, navegador real y sin autorización expresa.
+
+## Valoración por informe (30-12-2026)
+
+Las migraciones de valoración y permisos del panel se aplicaron en FARO y se verificó RLS. La función registrar-valoracion-informe está desplegada; nunca registra al abrir el enlace. Preparar Hosting con `preparar-hosting.ps1` y publicar en faro-testing. No habilitar el envío de enlaces en fap hasta verificar la página publicada y el endpoint. La valoración individual de oportunidades sigue independiente.
