@@ -9,6 +9,8 @@ on:
       - 'supabase/migrations-proposed/faro_valoracion_informes_propuesto.sql'
       - 'supabase/functions/registrar-valoracion-informe/**'
       - 'supabase/tests/test_faro_valoracion_informe.sql'
+      - 'supabase/migrations-proposed/faro_panel_valoraciones_informes_propuesto.sql'
+      - 'supabase/tests/test_faro_panel_valoraciones_informes.sql'
       - '.github/workflows/prueba-valoracion-informe.yml'
 permissions:
   contents: read
@@ -43,4 +45,4 @@ jobs:
       - name: Validar frontend, handler y PostgreSQL aislado
         run: |
           node --test tests/valoracion-informe.test.mjs tests/valoracion.test.mjs supabase/functions/registrar-valoracion-informe/handler.test.mjs
-          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/test_faro_valoracion_informe.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/test_faro_valoracion_informe.sql -f supabase/tests/test_faro_panel_valoraciones_informes.sql
