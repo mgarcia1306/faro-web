@@ -1,8 +1,8 @@
-/* Candidato; activar solo después de desplegar y probar el endpoint/token real. */
+/* Piloto: acceso exclusivamente mediante token individual; no registra al abrir. */
 const VALORES=Object.freeze({"1":"Insatisfecho","2":"Medianamente satisfecho","3":"Satisfecho"});
 const HOSTS=new Set(["faro-testing.web.app","faro-testing.firebaseapp.com"]);
 const ENDPOINT="https://hgffemxgrfpmavwrijwf.supabase.co/functions/v1/registrar-valoracion-informe";
-const ACTIVO=false;
+const ACTIVO=true;
 export function datosDemo(hash) {
   const v=new URLSearchParams(hash.slice(1)).get("v") || "2";
   return Object.hasOwn(VALORES,v)?{v,texto:VALORES[v],numero:"000042"}:null;
