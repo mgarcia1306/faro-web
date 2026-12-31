@@ -1,33 +1,24 @@
 $ErrorActionPreference = "Stop"
 
 $root = $PSScriptRoot
-$public = Join-Path $root "public"
+$public = Join-Path $root "preview-produccion"
 $id = [guid]::NewGuid().ToString("N")
 
 $stage = Join-Path $root ".hosting-build-$id"
 $backup = Join-Path $root ".hosting-backup-$id"
 
+# Vista comercial aislada. No incluir los formularios de prueba, ni generar
+# public-produccion (destino reservado al futuro deployment autorizado).
 $files = @(
     "index.html",
-    "formulario.html",
-    "activacion.html",
-    "gracias.html",
-    "valoracion.html",
-    "valoracion-informe.html",
+    "planes.html",
     "tyc.html",
     "css/style.css",
-    "css/valoracion.css",
-    "css/valoracion-informe.css",
+    "css/comercial.css",
     "assets/favicon.ico",
     "img/logo.png",
     "img/hero_bg.png",
-    "js/formulario.js",
-    "js/sugerencias.js",
-    "js/valoracion.js",
-    "js/valoracion-informe.js",
-    "data/rubros_faro.json",
-    "js/activacion.js",
-    "js/reenvio.js"
+    "js/planes.js"
 )
 
 # Validate source files
@@ -124,12 +115,12 @@ try {
     $published = $true
 
     Write-Host ""
-    Write-Host "FARO Hosting ready" -ForegroundColor Cyan
+    Write-Host "FARO vista previa comercial preparada" -ForegroundColor Cyan
     Write-Host "Files: $($result.Count)"
     Write-Host "Size: $([math]::Round($bytes / 1MB, 2)) MB"
     Write-Host "SHA-256: OK"
     Write-Host "Inventory: OK"
-    Write-Host "No deployment performed."
+    Write-Host "No se ha desplegado ni habilitado el registro o los pagos."
 
 }
 catch {

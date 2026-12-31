@@ -4,8 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="FARO monitorea Compras Ágiles de Mercado Público según el perfil de tu empresa y te avisa cuando encuentra oportunidades relevantes.">
+  <meta name="robots" content="noindex,nofollow">
   <title>FARO | Oportunidades de Mercado Público para tu empresa</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/comercial.css">
   <link rel="icon" href="assets/favicon.ico">
 </head>
 <body>
@@ -13,17 +15,17 @@
   <header class="hero hero--landing">
     <nav class="nav" aria-label="Navegación principal">
       <a class="nav__brand" href="index.html" aria-label="FARO, inicio"><img src="img/logo.png" alt="FARO"></a>
-      <a class="nav__cta" href="formulario.html">Probar FARO</a>
+      <div class="commercial-nav"><a href="#planes">Planes</a><a class="nav__cta" href="planes.html#prueba">Probar FARO</a></div>
     </nav>
     <div class="hero__content">
       <p class="eyebrow">Tu radar de Compras Ágiles</p>
       <h1>Las oportunidades no esperan.<br>FARO las vigila por ti</h1>
       <p class="hero__lead">Monitoreamos las Compras Ágiles de Mercado Público según el perfil de tu empresa, filtramos lo relevante y te avisamos para que puedas decidir a tiempo.</p>
       <div class="hero__actions">
-        <a href="formulario.html" class="btn">Comenzar prueba gratuita</a>
+        <a href="planes.html#prueba" class="btn">Comenzar prueba gratuita</a>
         <a href="#como-funciona" class="btn btn--secondary">Conocer cómo funciona</a>
       </div>
-      <p class="hero__note">30 días · Sin compromiso · Radar configurado para tu empresa</p>
+      <p class="hero__note">15 días con beneficios Pro · Sin tarjeta · Sin cobros automáticos</p>
     </div>
   </header>
 
@@ -84,10 +86,24 @@
       </div>
     </section>
 
+    <section class="section commercial-plans" id="planes" aria-labelledby="plans-title">
+      <div class="section-heading">
+        <p class="eyebrow">Tu ritmo, tu radar</p>
+        <h2 id="plans-title">Elige cuánto quieres adelantarte</h2>
+        <p>Todos los planes filtran las oportunidades según tu perfil. La diferencia es cuándo recibes la información.</p>
+      </div>
+      <div class="commercial-grid">
+        <article class="commercial-card "><p class="plan-name">FARO Básico</p><h3>Mantente informado.</h3><p class="plan-freq">Hasta 3 informes diarios.</p><p>Detecta nuevas oportunidades sin pasar horas revisando Mercado Público.</p><a href="planes.html#basico" class="plan-link">Conocer Básico <span aria-hidden="true">→</span></a></article>
+        <article class="commercial-card "><p class="plan-name">FARO Pro</p><h3>Reacciona más rápido.</h3><p class="plan-freq">Hasta 6 informes diarios.</p><p>Gana tiempo para evaluar oportunidades y preparar tus cotizaciones.</p><a href="planes.html#pro" class="plan-link">Conocer Pro <span aria-hidden="true">→</span></a></article>
+        <article class="commercial-card commercial-card--premium"><p class="plan-name">FARO Premium</p><h3>Adelántate a la competencia.</h3><p class="plan-freq">Actualizaciones cada hora.</p><p>Información más fresca, de 08:00 a medianoche.</p><a href="planes.html#premium" class="plan-link">Conocer Premium <span aria-hidden="true">→</span></a></article>
+      </div>
+      <div class="commercial-center"><a class="btn" href="planes.html">Comparar planes y períodos</a></div>
+    </section>
+
     <section class="section trial" aria-labelledby="trial-title">
       <div class="trial__card">
         <div class="trial__offer">
-          <div class="trial__duration" aria-label="30 días"><strong>30</strong><span>DÍAS</span></div>
+          <div class="trial__duration" aria-label="15 días"><strong>15</strong><span>DÍAS</span></div>
           <div>
             <p class="trial__label">Prueba gratuita</p>
             <h2 id="trial-title">Tu propio radar de oportunidades</h2>
@@ -95,8 +111,8 @@
           </div>
         </div>
         <div class="trial__content">
-          <ul><li>30 días de prueba gratuita</li><li>Sin compromiso</li><li>Configuración personalizada del radar</li></ul>
-          <a href="formulario.html" class="btn btn--trial">Configurar mi radar</a>
+          <ul><li>15 días con beneficios del plan Pro</li><li>Sin tarjeta ni cobros automáticos</li><li>Radar personalizado para tu empresa</li></ul>
+          <a href="planes.html#prueba" class="btn btn--trial">Conocer la prueba</a>
         </div>
       </div>
     </section>
@@ -105,6 +121,8 @@
       <div class="section-heading"><p class="eyebrow">Preguntas frecuentes</p><h2 id="faq-title">Antes de encender tu radar</h2></div>
       <div class="faq__list">
         <details><summary>¿Qué hace FARO?</summary><p>Monitorea Compras Ágiles de Mercado Público, las filtra según el perfil configurado para tu empresa y te informa las coincidencias encontradas.</p></details>
+        <details><summary>¿Qué ocurre al terminar la prueba?</summary><p>Las alertas se pausan si no contratas un plan. No se solicita tarjeta para la prueba ni se activa una suscripción de pago de forma automática.</p></details>
+        <details><summary>¿Recibiré un informe en cada horario?</summary><p>Solo recibirás un informe cuando existan nuevas oportunidades relevantes y disponibles para tu perfil. Los horarios dependen de tu plan.</p></details>
         <details><summary>¿FARO pertenece a ChileCompra?</summary><p>No. FARO es un servicio independiente y no tiene afiliación, representación ni vínculo oficial con ChileCompra o Mercado Público.</p></details>
         <details><summary>¿FARO realiza la cotización por mi empresa?</summary><p>No. FARO facilita la detección y revisión de oportunidades. La decisión de participar, la preparación de la oferta y el cumplimiento de sus requisitos son responsabilidad del proveedor.</p></details>
         <details><summary>¿FARO garantiza oportunidades o adjudicaciones?</summary><p>No. La disponibilidad depende de las publicaciones de los organismos compradores y toda adjudicación depende del proceso correspondiente.</p></details>
@@ -113,8 +131,8 @@
 
     <section class="final-cta" aria-labelledby="final-cta-title">
       <p class="eyebrow">Mantén tu negocio atento</p><h2 id="final-cta-title">Activa un radar hecho para tu empresa</h2>
-      <p>Cuéntanos qué oportunidades buscas y comienza tu prueba gratuita de 30 días.</p>
-      <a href="formulario.html" class="btn btn--light">Comenzar prueba gratuita</a>
+      <p>Conoce la prueba gratuita de 15 días con los beneficios del plan Pro.</p>
+      <a href="planes.html#prueba" class="btn btn--light">Comenzar prueba gratuita</a>
     </section>
   </main>
 
@@ -122,7 +140,7 @@
     <div class="site-footer__inner">
       <div class="site-footer__brand"><img src="img/logo.png" alt="FARO"><p>Monitoreo personalizado de oportunidades públicas para empresas chilenas.</p></div>
       <div class="site-footer__links" aria-label="Información legal y de contacto">
-        <a href="tyc.html">Términos y condiciones</a><a href="mailto:faro.radar@gmail.com">Contacto</a><span>Privacidad <small>Próximamente</small></span>
+        <a href="planes.html">Planes y suscripciones</a><a href="tyc.html">Términos y condiciones</a><a href="mailto:faro.radar@gmail.com">Contacto</a><a href="tyc.html#privacidad">Privacidad</a>
       </div>
     </div>
     <div class="site-footer__legal"><p>FARO es un servicio independiente de ChileCompra y Mercado Público.</p><p>© FARO 2026</p></div>
